@@ -95,8 +95,8 @@ test('fewer new words while many words are failing', () => {
   assert.ok(Levels.newWordLimit(30, 100) >= 1);
 });
 
-test('there are 999 words and 400 levels', () => {
-  assert.ok(Vocab.ENTRIES.length >= 500, 'words: ' + Vocab.ENTRIES.length);
+test('there are 1200 words and 400 levels', () => {
+  assert.ok(Vocab.ENTRIES.length >= 1200, 'words: ' + Vocab.ENTRIES.length);
   assert.strictEqual(Levels.MAX_LEVEL, 400);
 });
 

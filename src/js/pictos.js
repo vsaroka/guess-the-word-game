@@ -78,7 +78,10 @@
     'to arrive':'🛬','to return':'↩️','to hide':'🙈','to celebrate':'🥳','round':'⚪','lazy':'🦥','funny':'🤣','serious':'😐',
     'nervous':'😬','angry':'😠','famous':'🌟','next':'⏭️','peace':'☮️','army':'🪖','victory':'✌️','thief':'🦹',
     'information':'ℹ️','anger':'😡','doll':'🪆','flag':'🚩','needle':'🪡','thread':'🧵','chain':'⛓️','toothbrush':'🪥',
-    'shampoo':'🧴','crown':'👑','bell':'🔔','drum':'🥁','guitar':'🎸','piano':'🎹'
+    'shampoo':'🧴','crown':'👑','bell':'🔔','drum':'🥁','guitar':'🎸','piano':'🎹',
+    'No problem!':'👌','Where is the toilet?':'🚻','How much does it cost?':'💶','I love you.':'💕','Cheers!':'🥂','Welcome!':'🤗','What\'s the weather like?':'🌦️','Call a doctor!':'🚑',
+    'saw':'🪚','axe':'🪓','elevator':'🛗','customs':'🛃','injection':'💉','emergency':'🚨','accident':'💥','to fish':'🎣',
+    'to taste':'😋','to receive':'📥','to stop':'⏹️','to ride':'🏇','surprising':'😮','terrible':'😱'
   };
   function forWord(en) { return MAP[en] || ''; }
   return { MAP: MAP, forWord: forWord };

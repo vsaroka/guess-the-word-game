@@ -38,7 +38,7 @@ Run `npm run stamp` before installing or publishing: it writes `src/js/version.j
 
 ## Rules
 
-- 400 levels per language pair and 999 words in twelve languages; progress and score are stored in `localStorage`.
+- 400 levels per language pair and 1200 words and everyday phrases in twelve languages; progress and score are stored in `localStorage`.
 - A wrong match costs 3 seconds. Running out of time means retrying the level.
 - Score per level: 10 per pair + 2 per second left.
 

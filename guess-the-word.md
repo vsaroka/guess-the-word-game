@@ -17,11 +17,11 @@ Status of the prototype in `src/`. Plain HTML, CSS and JS with no build step.
 
 - Twelve languages: German (`de`), French (`fr`), English (`en`), Spanish (`es`), Russian (`ru`), Italian (`it`), Bavarian (`bar`, shown as "Bairisch"), Dutch (`nl`), Polish (`pl`), Belarusian (`be`) and Ukrainian (`uk`) and Czech (`cs`). Bavarian has no fixed spelling; the words are a common phonetic spelling and may differ by region.
 - The player picks the language they speak and the language they want to learn. The language chosen on one side is greyed out in the other list, so the same language can never be selected twice.
-- 999 vocabulary entries (common nouns, verbs, adjectives, colours, numbers, weekdays, months, food, animals, body, home, clothes, sports, technology, city, nature, work and some abstract words), ordered from easy to hard. Every entry has all twelve languages.
+- 1200 vocabulary entries, including 70 everyday phrases such as "How are you?", "Nice to meet you!" or "The bill, please." that are spread through the list from the first levels on (one phrase after every 8 words). The rest are common nouns, verbs, adjectives, colours, numbers, weekdays, months, food, animals, body, home, clothes, sports, technology, city, nature, work and some abstract words), ordered from easy to hard. Every entry has all twelve languages.
 
 ## Pictograms
 
-- Words in the right-hand panel (the language being learned) and the answers in practice mode show a small emoji pictogram in front of the word, for example ☁️ for "cloud". 700 of the 999 words have one (some abstract words get a symbolic emoji); weekdays and many abstract words or verbs show none. Where no emoji exists, a small inline SVG is used instead (the table, so it no longer shares the chair emoji). Emoji are looked up by the English word in `src/js/pictos.js`, so no images are needed and they work offline.
+- Words in the right-hand panel (the language being learned) and the answers in practice mode show a small emoji pictogram in front of the word, for example ☁️ for "cloud". 722 of the 1200 entries have one; a picture is never shared by two entries that were added later (some abstract words get a symbolic emoji); weekdays and many abstract words or verbs show none. Where no emoji exists, a small inline SVG is used instead (the table, so it no longer shares the chair emoji). Emoji are looked up by the English word in `src/js/pictos.js`, so no images are needed and they work offline.
 - A checkbox on the start screen turns pictograms off (saved with the progress).
 
 ## Levels and difficulty
@@ -86,7 +86,7 @@ Per language pair, opened with "Statistics" on the start screen:
 
 - Start screen, game screen and result overlay.
 - Dark mode follows the system setting.
-- Mobile layout: buttons at least 48px tall, a narrow-screen layout under 480px, and safe-area padding for notches.
+- Mobile layout: buttons at least 48px tall (word buttons 72px, 68px on phones, so two-line phrases fit), a narrow-screen layout under 480px, and safe-area padding for notches.
 
 ## Android and offline (PWA)
 
