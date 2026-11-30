@@ -107,10 +107,14 @@
   /** `run` (optional) continues a marathon: { carry: seconds taken over, streak: levels cleared so far }. */
   function startRound(mode, level, sameWords, run) {
     stopTimer(); hidePop();
-    var pick, quiz = mode !== 'level';
+    var pick, quiz = mode === 'practice' || mode === 'review';
     if (quiz) {
       pick = L.quizRound(mode === 'review' ? newestIdx(REVIEW_WORDS) : failedIdx(), V.ENTRIES.length);
       if (!pick.pairs.length) { toMenu(); return; }
+    } else if (mode === 'repeat') {
+      // repeat level: words with mistakes first, then the newest learned words
+      pick = L.repeatRound(weakIdx(), newestIdx(24));
+      if (!pick.pairs.length) { startLevel(unlocked()); return; }
     } else if (sameWords) {
       // repeating a level: the same words as last time, to beat the old time and score
       pick = { params: L.params(level), pairs: L.shuffle(sameWords), distractors: [] };
@@ -118,7 +122,7 @@
       pick = L.pickWords(V.ENTRIES.length, level, null, guessedIdx(), weakIdx());
     }
     var p = pick.params;
-    g = { mode: mode, level: level, p: p, left: pick.pairs, queue: pick.pairs.slice(), matched: {}, missed: {}, gained: 0, fresh: 0, wrong: {},
+    g = { mode: mode, level: level, p: p, left: pick.pairs, queue: pick.pairs.slice(), matched: {}, missed: {}, gained: 0, fresh: 0, fixed: 0, wrong: {},
           strikes: {}, forfeits: 0, sel: null, selR: null, timeLeft: p.time, over: false, options: pick.options, qi: 0, busy: false, same: sameWords,
           run: run || null, total: p.time + (run ? run.carry : 0) };
     g.timeLeft = g.total;
@@ -261,6 +265,7 @@
       s.matches++; if (recordOk(idx)) g.fresh++;
       g.sel = null; g.selR = null;
       if (g.mode === 'level') g.gained += 10;
+      if (g.mode === 'repeat' && !g.missed[idx] && failedMap()[id(idx)]) { removeFailed(idx); g.fixed++; } // right at the first try: one mistake paid off
       persist(); hud();
       if (Object.keys(g.matched).length === g.left.length) { win(); return; }
       // after a short flash the matched pair's slots are refilled with the next pair
@@ -301,7 +306,7 @@
     });
     g.sel = null; g.selR = null;
     refreshBad(); hud();
-    if (g.forfeits >= MAX_FORFEITS) { lose('Too many mistakes', MAX_FORFEITS + ' words given away on level ' + g.level + '.'); return; }
+    if (g.forfeits >= MAX_FORFEITS) { lose('Too many mistakes', MAX_FORFEITS + ' words given away ' + (g.mode === 'repeat' ? 'in the repeat level.' : 'on level ' + g.level + '.')); return; }
     if (Object.keys(g.matched).length === g.left.length) win();
   }
 
@@ -320,7 +325,7 @@
   });
 
   function hud() {
-    $('hud-label').textContent = g.mode === 'practice' ? 'Practice' : g.mode === 'review' ? 'Review' : 'Level ' + g.level + ' / ' + L.MAX_LEVEL + (g.run ? ' · Marathon' : '') + (g.forfeits ? ' · ✖' + g.forfeits + '/' + MAX_FORFEITS : '');
+    $('hud-label').textContent = g.mode === 'practice' ? 'Practice' : g.mode === 'review' ? 'Review' : g.mode === 'repeat' ? 'Repeat level' + (g.forfeits ? ' · ✖' + g.forfeits + '/' + MAX_FORFEITS : '') : 'Level ' + g.level + ' / ' + L.MAX_LEVEL + (g.run ? ' · Marathon' : '') + (g.forfeits ? ' · ✖' + g.forfeits + '/' + MAX_FORFEITS : '');
     $('hud-score').textContent = save.score + g.gained;
     $('hud-time').textContent = Math.ceil(g.timeLeft);
     var f = $('bar-fill'); f.style.width = (100 * Math.min(1, g.timeLeft / g.total)) + '%';
@@ -336,6 +341,14 @@
       overlay('Review done', 'The newest words are fresh again. Words you missed were added to the practice list.',
         'Next level', function () { startLevel(unlocked()); },
         [{ label: 'Review again', fn: function () { startRound('review'); } }]);
+      return;
+    }
+    if (g.mode === 'repeat') {
+      s.repeats = (s.repeats || 0) + 1; persist();
+      var open = failedIdx().length;
+      overlay('Repeat level done', g.fixed + ' mistake' + (g.fixed === 1 ? '' : 's') + ' fixed · ' + g.left.length + ' words repeated' + (open ? ' · ' + open + ' still to practice' : ''),
+        'Next level', function () { startLevel(unlocked()); },
+        open ? [{ label: 'Practice failed words (' + open + ')', fn: function () { startRound('practice'); } }] : []);
       return;
     }
     if (g.mode === 'practice') {
@@ -364,6 +377,13 @@
       if (!done) { marathonPop(next, g.timeLeft, streak, gained); return; }
     }
     persist();
+    if (!done && !g.same && L.repeatDue(g.level) && guessedIdx().length) {
+      overlay('Level ' + g.level + ' cleared',
+        '+' + gained + ' points · ' + Math.ceil(g.timeLeft) + 's left' + wordsLine() + '. Time for a repeat level: your mistakes and the newest words.',
+        'Start repeat level', function () { startRound('repeat'); },
+        [{ label: 'Skip to level ' + next, fn: function () { startLevel(next); } }]);
+      return;
+    }
     overlay(done ? 'You finished all ' + L.MAX_LEVEL + ' levels!' : 'Level ' + g.level + ' cleared',
       '+' + gained + ' points · ' + Math.ceil(g.timeLeft) + 's left' + (repeat && gained > prevBest ? ' · New best!' : repeat ? ' · best ' + prevBest : '') + wordsLine(),
       done ? 'Play again' : 'Next level', function () { startLevel(done ? 1 : next); },
