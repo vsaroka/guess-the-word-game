@@ -106,3 +106,15 @@ test('pictograms refer to existing words and cover most of the vocabulary', () =
   Object.keys(Pictos.MAP).forEach(k => assert.ok(ids.has(k), 'unknown word ' + k));
   assert.ok(Vocab.ENTRIES.filter(e => Pictos.forWord(e.en)).length >= 500);
 });
+
+test('repeat level after every 3rd level: mistakes first, then the newest words, at most 12', () => {
+  assert.ok(Levels.repeatDue(3) && Levels.repeatDue(6) && !Levels.repeatDue(4) && !Levels.repeatDue(1));
+  const weak = [5, 9, 40], newest = Array.from({ length: 24 }, (_, i) => 100 + i);
+  const r = Levels.repeatRound(weak, newest.concat(9));
+  assert.strictEqual(r.pairs.length, 12);
+  assert.strictEqual(new Set(r.pairs).size, 12);
+  weak.forEach(w => assert.ok(r.pairs.includes(w)));
+  assert.ok(r.pairs.includes(123), 'newest word comes first');
+  assert.strictEqual(r.params.time, 96);
+  assert.strictEqual(Levels.repeatRound([], [7, 8]).pairs.length, 2);
+});

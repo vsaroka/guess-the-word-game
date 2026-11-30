@@ -15,7 +15,7 @@ Status of the prototype in `src/`. Plain HTML, CSS and JS with no build step.
 
 ## Languages
 
-- Twelve languages: German (`de`), French (`fr`), English (`en`), Spanish (`es`), Russian (`ru`), Italian (`it`), Bavarian (`bar`, shown as "Bairisch"), Dutch (`nl`), Polish (`pl`), Belarusian (`be`) and Ukrainian (`uk`) and Czech (`cs`). Bavarian has no fixed spelling; the words are a common phonetic spelling and may differ by region.
+- Thirteen languages: German (`de`), French (`fr`), English (`en`), Spanish (`es`), Russian (`ru`), Italian (`it`), Bavarian (`bar`, shown as "Bairisch"), Dutch (`nl`), Polish (`pl`), Belarusian (`be`) Ukrainian (`uk`), Czech (`cs`) and Greek (`el`, shown as "Ελληνικά"; verbs in the first person, as Greek dictionaries list them). Bavarian has no fixed spelling; the words are a common phonetic spelling and may differ by region.
 - The player picks the language they speak and the language they want to learn. The language chosen on one side is greyed out in the other list, so the same language can never be selected twice.
 - 1200 vocabulary entries, including 70 everyday phrases such as "How are you?", "Nice to meet you!" or "The bill, please." that are spread through the list from the first levels on (one phrase after every 8 words). The rest are common nouns, verbs, adjectives, colours, numbers, weekdays, months, food, animals, body, home, clothes, sports, technology, city, nature, work and some abstract words), ordered from easy to hard. Every entry has all twelve languages.
 
@@ -45,6 +45,7 @@ Status of the prototype in `src/`. Plain HTML, CSS and JS with no build step.
 
 ## Review session and repeating a level
 
+- **Repeat level after every 3rd level.** After clearing level 3, 6, 9 … the result overlay offers "Start repeat level" (or "Skip to level N"). The repeat level is a normal two-panel round with up to 12 pairs: every word with open mistakes first, then the newest learned words, 8 seconds per pair. A word matched right at the first try pays off one of its mistakes; wrong picks add mistakes as usual, and the three-strikes rule applies. It gives no points and never changes the unlocked level. The overlay then shows how many mistakes were fixed and offers "Next level". Marathon runs and replays of the same words skip it.
 - After every cleared level the result overlay offers **Review newest words** and **Repeat this level** next to "Next level". Both are also on the start screen ("Review newest words", "Repeat level N").
 - **Review newest words** is a quiz like practice mode over the 10 words guessed most recently (the order is stored per language pair). Mistakes add failures to the practice list. It ends with "Next level".
 - **Repeat level** replays the last cleared level with exactly the same words, so time and score can be compared. The result shows "New best!" or the old best. It never changes which level is unlocked.

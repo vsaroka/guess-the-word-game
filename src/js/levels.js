@@ -9,6 +9,8 @@
   var BASE_PAIRS = 3;            // level 1 has 4 words
   var MAX_PAIRS = 30;            // cap so the lists stay playable on a phone
   var PRACTICE_MAX_PAIRS = 10;
+  var REPEAT_EVERY = 3;          // a repeat level follows every 3rd cleared level
+  var REPEAT_MAX_PAIRS = 12, REPEAT_SECONDS_PER_PAIR = 8;
   var QUIZ_OPTIONS = 5;          // answers offered per practice question
   var PRACTICE_SECONDS_PER_PAIR = 8;
 
@@ -81,6 +83,18 @@
     return p.pairs * 10 + Math.max(0, Math.round(secondsLeft)) * 2;
   }
 
-  return { MAX_LEVEL: MAX_LEVEL, MAX_PAIRS: MAX_PAIRS, params: params, newWordLimit: newWordLimit, pickWords: pickWords,
+  /** Repeat level: the words with mistakes first, then the newest learned words, up to 12 pairs. */
+  function repeatRound(weak, newest, rng) {
+    var words = [], seen = {};
+    shuffle(weak, rng).concat(newest.slice().reverse()).forEach(function (w) {
+      if (!seen[w] && words.length < REPEAT_MAX_PAIRS) { seen[w] = true; words.push(w); }
+    });
+    var p = { level: 0, pairs: words.length, distractors: 0,
+              time: words.length * REPEAT_SECONDS_PER_PAIR, penalty: MISS_PENALTY };
+    return { params: p, pairs: shuffle(words, rng), distractors: [] };
+  }
+  function repeatDue(level) { return level % REPEAT_EVERY === 0; }
+
+  return { REPEAT_EVERY: REPEAT_EVERY, repeatRound: repeatRound, repeatDue: repeatDue, MAX_LEVEL: MAX_LEVEL, MAX_PAIRS: MAX_PAIRS, params: params, newWordLimit: newWordLimit, pickWords: pickWords,
            quizRound: quizRound, shuffle: shuffle, score: score };
 });
