@@ -118,3 +118,20 @@ test('repeat level after every 3rd level: mistakes first, then the newest words,
   assert.strictEqual(r.params.time, 96);
   assert.strictEqual(Levels.repeatRound([], [7, 8]).pairs.length, 2);
 });
+
+test('pronunciation: Cyrillic and Greek words get a Latin reading, Latin-script languages none', () => {
+  const S = require('../src/js/speech.js');
+  assert.strictEqual(S.translit('σπίτι', 'el'), 'spíti');
+  assert.strictEqual(S.translit('Ευχαριστώ!', 'el'), 'Efharistó!');
+  assert.strictEqual(S.translit('Τι κάνεις;', 'el'), 'Ti kánis?');
+  assert.strictEqual(S.translit('δέντρο', 'el'), 'dhéndro');
+  assert.strictEqual(S.translit('Привет!', 'ru'), 'Privet!');
+  assert.strictEqual(S.translit('есть', 'ru'), 'yest');
+  assert.strictEqual(S.translit('Дякую!', 'uk'), 'Dyakuyu!');
+  assert.strictEqual(S.translit('жоўты', 'be'), 'zhowty');
+  assert.strictEqual(S.translit('maison', 'fr'), '');
+  // every word of these languages is fully converted to Latin letters
+  ['ru', 'uk', 'be', 'el'].forEach(l => Vocab.ENTRIES.forEach(e => {
+    assert.ok(!/[Ͱ-Ͽἀ-῿Ѐ-ӿ]/.test(S.translit(e[l], l)), l + ' ' + e[l] + ' -> ' + S.translit(e[l], l));
+  }));
+});

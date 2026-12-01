@@ -38,7 +38,7 @@ Run `npm run stamp` before installing or publishing: it writes `src/js/version.j
 
 ## Rules
 
-- 400 levels per language pair and 1200 words and everyday phrases in thirteen languages (now with Greek); a repeat level with your mistakes and newest words follows every 3rd level; progress and score are stored in `localStorage`.
+- 400 levels per language pair and 1200 words and everyday phrases in thirteen languages (now with Greek); a 🔊 button reads words aloud with the device voice, and Cyrillic/Greek words show a Latin-letter reading; a repeat level with your mistakes and newest words follows every 3rd level; progress and score are stored in `localStorage`.
 - A wrong match costs 3 seconds. Running out of time means retrying the level.
 - Score per level: 10 per pair + 2 per second left.
 
