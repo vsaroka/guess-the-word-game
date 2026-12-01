@@ -79,7 +79,7 @@
     'nervous':'😬','angry':'😠','famous':'🌟','next':'⏭️','peace':'☮️','army':'🪖','victory':'✌️','thief':'🦹',
     'information':'ℹ️','anger':'😡','doll':'🪆','flag':'🚩','needle':'🪡','thread':'🧵','chain':'⛓️','toothbrush':'🪥',
     'shampoo':'🧴','crown':'👑','bell':'🔔','drum':'🥁','guitar':'🎸','piano':'🎹',
-    'No problem!':'👌','Where is the toilet?':'🚻','How much does it cost?':'💶','I love you.':'💕','Cheers!':'🥂','Welcome!':'🤗','What\'s the weather like?':'🌦️','Call a doctor!':'🚑',
+    'No problem!':'👌','Where is the toilet?':'🚻','How much does it cost?':'💶','I love you.':'💕','Cheers!':'🥂','Welcome!':'🤗','What\'s the weather like?':'🌦️','Call a doctor!':'📞🧑‍⚕️',
     'saw':'🪚','axe':'🪓','elevator':'🛗','customs':'🛃','injection':'💉','emergency':'🚨','accident':'💥','to fish':'🎣',
     'to taste':'😋','to receive':'📥','to stop':'⏹️','to ride':'🏇','surprising':'😮','terrible':'😱',
     'head':'🗿','Good morning!':'🌞☕','Good night!':'😴🌙','Goodbye!':'🙋‍♂️','How are you?':'🙂❓','No':'🙅','Maybe':'🤔💭','Help!':'🛟',
@@ -128,7 +128,21 @@
     'to argue':'😠🗯️','to forbid':'⛔✋','to warn':'⚠️📢','to spend':'💸🛍️','to earn':'💼💰','to sign':'🖋️','to download':'📥⬇️','to print':'🖨️📄',
     'to like':'❤️👍','to hate':'💢','salty':'🧂🍟','tasty':'😋🍰','spicy':'🌶️🔥','crowded':'🚇👥','busy':'📆🏃','smooth':'🪒',
     'shiny':'💎✨','boring':'😑','wonderful':'🌈✨','perfect':'👌✨','complicated':'🌀','ancient':'🏛️🏺','raw':'🍣','cooked':'🍗',
-    'October':'🍂🎃','thousand':'1️⃣0️⃣0️⃣0️⃣','curious':'🔍👀','necessary':'🔑❗'
+    'October':'🍂🎃','thousand':'1️⃣0️⃣0️⃣0️⃣','curious':'🔍👀','necessary':'🔑❗',
+    'Good evening!':'🌆👋','See you later!':'👋⏳','See you tomorrow!':'👋🌅','I\'m fine, thanks.':'👍😊','And you?':'🫵❓','Nice to meet you!':'🤝😊','What\'s your name?':'🏷️❓','My name is …':'🙋🏷️',
+    'Where are you from?':'🌍❓','I come from …':'🙋🌍','How old are you?':'🎂❓','Thank you very much!':'🙏💖','You\'re welcome!':'😊🤲','Please!':'🥺🙏','Sorry!':'😣🙏','Excuse me, …':'✋😅',
+    'Of course!':'💯👍','Monday':'📅1️⃣','Tuesday':'📅2️⃣','Wednesday':'📅3️⃣','Thursday':'📅4️⃣','Friday':'📅5️⃣','Saturday':'📅6️⃣','Sunday':'📅7️⃣',
+    'I don\'t know.':'🤷‍♀️','I understand.':'💡👍','I don\'t understand.':'😕❓','Can you repeat that?':'🔁❓','Please speak slowly.':'🗣️🐢','Do you speak English?':'🗣️🇬🇧','I speak a little …':'🗣️🤏','What does this mean?':'🔤❓',
+    'How do you say … ?':'💬❓','I like it.':'😊👍','Can you help me?':'🙋🆘','to need':'🫴❗','Have a nice day!':'☀️😊','prosperity':'💰📈','Come in!':'🚪👋','Wait a moment!':'✋⏳',
+    'I agree.':'✅🙂','reality':'🔍🌍','present':'⏺️','compromise':'🤝⚖️','need':'📋❗','It doesn\'t matter.':'🤷‍♂️👌','What a pity!':'😞💔','See you soon!':'👋🔜',
+    'Where is …?':'📍❓','I would like …':'👉🙂','The bill, please.':'🧾🙏','vinegar':'🍶🍋','cousin':'👧👦🌳','adult':'🧒➡️🧑','people':'👫👭','partner':'🤝👫',
+    'citizen':'🪪🧑','owner':'🔑🧑','wrist':'⌚✋','chest':'🫀🫁','cheek':'🙂👈','chin':'🙂👇','elbow':'💪👈','ankle':'🦶🦴',
+    'heel':'👠🦶','forehead':'🙂👆','eyebrow':'👁️〰️','hip':'💃👈','ceiling':'🏠⬆️','armchair':'💺','ladder':'🪜🍎','sleeve':'👕💪',
+    'bush':'🌿🫐','sentence':'📝💬','February':'⛄💘','March':'🌱📅','April':'🌷☔','May':'🌼🐝','June':'🌞🍓','July':'🍉🏖️',
+    'August':'🌻☀️','September':'🍎🎒','November':'🍂🌧️','century':'💯🗓️','moment':'⚡⏱️','age':'🎂🔢','to visit':'🚶‍♂️🏠','to thank':'🙏💐',
+    'thick':'🪵📏','wide':'↔️🛣️','narrow':'🛤️🤏','careful':'👀⚠️','possible':'🟢❔','different':'🍎🍐','rope':'🪢⚓','brush':'🪮',
+    'screw':'🔩🪛','shovel':'<svg viewBox="0 0 24 24" width="1.15em" height="1.15em"><rect x="10.9" y="1.5" width="2.2" height="12" rx=".8" fill="#a0632f"/><rect x="8.2" y="1.3" width="7.6" height="2.4" rx="1.1" fill="#7a4520"/><path d="M7 13.2h10v3.6c0 3.4-2.3 5.7-5 5.7s-5-2.3-5-5.7z" fill="#8f9aa6"/><path d="M8.5 14.6h7v2.2c0 2.4-1.6 4-3.5 4" fill="none" stroke="#b9c3cc" stroke-width=".9"/></svg>','handle':'🚪✊','attic':'🏚️📦','luggage':'🧳🧳','reception':'🛎️🏨','ambulance':'🚑','to fry':'🥓🍳',
+    'to lie':'🤥💬','to delete':'🗑️🖱️'
   };
   function forWord(en) { return MAP[en] || ''; }
   return { MAP: MAP, forWord: forWord };
