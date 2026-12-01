@@ -1,5 +1,5 @@
 (function () {
-  var V = window.Vocab, L = window.Levels, P = window.Pictos;
+  var V = window.Vocab, L = window.Levels, P = window.Pictos, S = window.Speech;
   var $ = function (id) { return document.getElementById(id); };
   var STORE = 'guess-the-word-v1';
   var PAIR_FLASH_MS = 500; // a matched pair stays visible (green) this long before it is replaced
@@ -95,10 +95,30 @@
   /** Sets a button's label: the word, with its pictogram in front when the word is in the learned language. */
   function setLabel(b, idx, lang) {
     b.textContent = '';
-    var pic = save.picto !== false && lang === save.target ? P.forWord(id(idx)) : '';
+    var target = lang === save.target, w = word(idx, lang);
+    b.dataset.w = idx; b.dataset.lang = lang;
+    var pic = save.picto !== false && target ? P.forWord(id(idx)) : '';
     if (pic) { var i = document.createElement('span'); i.className = 'picto'; i.setAttribute('aria-hidden', 'true'); if (pic.indexOf('<svg') === 0) i.innerHTML = pic; else i.textContent = pic; b.appendChild(i); }
-    b.appendChild(document.createTextNode(word(idx, lang)));
+    var t = document.createElement('span'); t.className = 'w'; t.appendChild(document.createTextNode(w));
+    // how to read it, for words in Cyrillic or Greek letters
+    var pron = target && save.pron !== false ? S.translit(w, lang) : '';
+    if (pron) { var sm = document.createElement('small'); sm.className = 'pron'; sm.textContent = pron; t.appendChild(sm); }
+    b.appendChild(t);
+    // a small speaker reads the word aloud when the device has a voice for the language
+    if (target && S.canSpeak(lang)) {
+      var say = document.createElement('span');
+      say.className = 'say'; say.setAttribute('role', 'button'); say.setAttribute('aria-label', 'Listen'); say.textContent = '🔊';
+      say.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); S.speak(w, lang); });
+      b.appendChild(say);
+    }
   }
+  /** Voices often load after the first words are on screen: add the speakers then. */
+  S.onVoices(function () {
+    Array.prototype.forEach.call(document.querySelectorAll('button[data-lang]'), function (b) {
+      if (!b.querySelector('.say') && b.dataset.lang === save.target && S.canSpeak(b.dataset.lang)) setLabel(b, +b.dataset.w, b.dataset.lang);
+    });
+  });
+  function hasPron() { return save.pron !== false && S.translit('a', save.target) !== ''; }
 
   /* ---------- rounds ---------- */
 
@@ -129,6 +149,7 @@
     $('title-native').textContent = V.LANGUAGES[save.native];
     $('title-target').textContent = V.LANGUAGES[save.target];
     hideOverlay();
+    document.body.classList.toggle('with-pron', hasPron()); // rows get room for the reading line
     show('screen-game');
     $('panels').classList.toggle('hidden', quiz);
     $('quiz').classList.toggle('hidden', !quiz);
@@ -197,6 +218,7 @@
     ul.innerHTML = '';
     var probe = document.createElement('li'), b = document.createElement('button');
     b.textContent = 'Mg'; probe.appendChild(b); ul.appendChild(probe);
+    if (hasPron()) b.innerHTML = '<span class="w">Mg<small class="pron">Mg</small></span>';
     var rowH = probe.getBoundingClientRect().height;
     var gap = parseFloat(getComputedStyle(ul).rowGap) || 8;
     var avail = window.innerHeight - ul.getBoundingClientRect().top - 28;
@@ -544,6 +566,8 @@
     $('sel-native').onchange = $('sel-target').onchange = changed;
     $('chk-picto').checked = save.picto !== false;
     $('chk-picto').onchange = function () { save.picto = $('chk-picto').checked; persist(); };
+    $('chk-pron').checked = save.pron !== false;
+    $('chk-pron').onchange = function () { save.pron = $('chk-pron').checked; persist(); };
     $('btn-start').onclick = function () { startLevel(unlocked()); };
     $('btn-marathon').onclick = startMarathon;
     $('btn-practice').onclick = function () { startRound('practice'); };

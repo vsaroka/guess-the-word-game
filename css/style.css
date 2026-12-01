@@ -34,6 +34,12 @@ li button { width: 100%; text-align: left; font-size: 22px; min-height: 72px; pa
 li button.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 li button.done { background: var(--ok); color: #fff; border-color: var(--ok); cursor: default; opacity: .85; }
 li button .picto, .quiz-options button .picto { margin-right: 10px; }
+li button, .quiz-options button { display: flex; align-items: center; }
+.w { flex: 1; min-width: 0; }
+.pron { display: block; font-size: 14px; line-height: 1.2; margin-top: 2px; opacity: .7; font-style: italic; }
+.say { flex: none; margin: -8px -8px -8px 6px; padding: 8px 10px; border-radius: 10px; font-size: 18px; line-height: 1; cursor: pointer; }
+.say:active { background: rgba(127, 127, 127, .25); }
+body.with-pron li button { min-height: 84px; }
 .picto svg { vertical-align: -0.2em; }
 .check { display: block; margin: 10px 0; font-size: 15px; color: var(--muted, inherit); }
 .check input { width: 20px; height: 20px; vertical-align: middle; margin-right: 8px; }
