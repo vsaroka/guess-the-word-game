@@ -22,6 +22,7 @@
     <button class="drawer-item" data-mode="words"><span class="di-icon" aria-hidden="true">🔤</span><span><strong>Word training</strong><small>Match words with their translations</small></span></button>
     <button class="drawer-item" data-mode="verbs"><span class="di-icon" aria-hidden="true">🔁</span><span><strong>Verb training</strong><small>Conjugate regular and irregular verbs</small></span></button>
     <button class="drawer-item" data-mode="grammar"><span class="di-icon" aria-hidden="true">📘</span><span><strong>Grammar training</strong><small>German and English A1, French Découvertes 1–3</small></span></button>
+    <button class="drawer-item" data-mode="articles"><span class="di-icon" aria-hidden="true">🏷️</span><span><strong>Article trainer</strong><small>der, die, das · le, la</small></span></button>
     <p id="drawer-version" class="version"></p>
   </nav>
 
@@ -102,6 +103,42 @@
         <div id="gq-options" class="quiz-options"></div>
         <p id="gq-why" class="gq-why hidden"></p>
         <button id="gq-next" class="primary hidden">Next</button>
+      </div>
+    </section>
+
+    <section id="screen-articles" class="card hidden">
+      <h1>Article trainer</h1>
+      <p class="sub">Pick the right article for each noun: der, die or das in German, le or la in French.</p>
+      <div class="row langs">
+        <div class="lang-field"><span>I speak</span><button id="apick-native" class="lang-btn"></button></div>
+        <div class="lang-field"><span>Articles in</span><button id="apick-lang" class="lang-btn"></button></div>
+      </div>
+      <p class="field-label">Words</p>
+      <div id="a-groups" class="chips" role="radiogroup"></div>
+      <p id="a-info" class="sub"></p>
+      <div class="row">
+        <button id="btn-articles-start" class="primary">Start</button>
+        <button id="btn-articles-weak">Practice mistakes (0)</button>
+      </div>
+    </section>
+
+    <section id="screen-article-game" class="hidden">
+      <header class="hud">
+        <div id="ahud-label"></div>
+        <div>Right <strong id="ahud-score">0</strong></div>
+        <button id="btn-aquit" class="ghost small">Menu</button>
+      </header>
+      <div class="bar"><div id="abar-fill" class="progress"></div></div>
+      <div class="verb-q">
+        <p id="aq-count" class="quiz-count"></p>
+        <div class="aq-card">
+          <div id="aq-pic" class="aq-pic" aria-hidden="true"></div>
+          <div class="aq-word"><span id="aq-art" class="vq-blank">…</span> <span id="aq-noun"></span></div>
+          <p id="aq-tr" class="gq-tr"></p>
+        </div>
+        <div id="aq-options" class="quiz-options"></div>
+        <p id="aq-why" class="gq-why hidden"></p>
+        <button id="aq-next" class="primary hidden">Next</button>
       </div>
     </section>
 
@@ -197,6 +234,8 @@
   <script src="js/verbgame.js"></script>
   <script src="js/grammar.js"></script>
   <script src="js/grammargame.js"></script>
+  <script src="js/articles.js"></script>
+  <script src="js/articlegame.js"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       navigator.serviceWorker.register('sw.js').catch(function () {});
