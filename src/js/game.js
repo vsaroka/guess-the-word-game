@@ -99,7 +99,11 @@
     b.dataset.w = idx; b.dataset.lang = lang;
     var pic = save.picto !== false && target ? P.forWord(id(idx)) : '';
     if (pic) { var i = document.createElement('span'); i.className = 'picto'; i.setAttribute('aria-hidden', 'true'); if (pic.indexOf('<svg') === 0) i.innerHTML = pic; else i.textContent = pic; b.appendChild(i); }
-    var t = document.createElement('span'); t.className = 'w'; t.appendChild(document.createTextNode(w));
+    var t = document.createElement('span'); t.className = 'w';
+    var wt = document.createElement('span'); wt.className = 'wt'; wt.textContent = w; t.appendChild(wt);
+    // phrases (several words, or a picture made of two emoji) may lose their picture when the text needs the room
+    if (pic && (/\s/.test(w.trim()) || glyphs(pic) > 1)) b.dataset.phrase = '1'; else delete b.dataset.phrase;
+    b.style.fontSize = '';
     // how to read it, for words in Cyrillic or Greek letters
     var pron = target && save.pron !== false ? S.translit(w, lang) : '';
     if (pron) { var sm = document.createElement('small'); sm.className = 'pron'; sm.textContent = pron; t.appendChild(sm); }
@@ -112,11 +116,43 @@
       b.appendChild(say);
     }
   }
+  function glyphs(pic) {
+    if (pic.indexOf('<svg') === 0) return 1;
+    if (typeof Intl !== 'undefined' && Intl.Segmenter) return Array.from(new Intl.Segmenter().segment(pic)).length;
+    return pic.length > 2 ? 2 : 1;
+  }
+  function lines(el) {
+    var tops = {}, n = 0, r = el.getClientRects();
+    for (var i = 0; i < r.length; i++) { var k = Math.round(r[i].top); if (!tops[k]) { tops[k] = 1; n++; } }
+    return n;
+  }
+  /**
+   * Fits a word into its fixed-height box (the button must be on screen): a phrase drops its picture
+   * when it would wrap; a single word shrinks until it fits on one line, a phrase until it fits on two.
+   */
+  function fitLabel(b) {
+    var wt = b.querySelector('.wt'); if (!wt || !b.isConnected) return;
+    var pic = b.querySelector('.picto');
+    if (pic && b.dataset.phrase && lines(wt) > 1) pic.remove();
+    var max = /\s/.test(wt.textContent.trim()) ? 2 : 1;
+    var size = parseFloat(getComputedStyle(b).fontSize);
+    while (size > 14 && (lines(wt) > max || b.scrollHeight > b.clientHeight + 1)) { size -= 1; b.style.fontSize = size + 'px'; }
+  }
+  function fitAll() { Array.prototype.forEach.call(document.querySelectorAll('button[data-lang]'), fitLabel); }
   /** Voices often load after the first words are on screen: add the speakers then. */
   S.onVoices(function () {
     Array.prototype.forEach.call(document.querySelectorAll('button[data-lang]'), function (b) {
-      if (!b.querySelector('.say') && b.dataset.lang === save.target && S.canSpeak(b.dataset.lang)) setLabel(b, +b.dataset.w, b.dataset.lang);
+      if (!b.querySelector('.say') && b.dataset.lang === save.target && S.canSpeak(b.dataset.lang)) { setLabel(b, +b.dataset.w, b.dataset.lang); fitLabel(b); }
     });
+  });
+  // a turned or resized screen: lay the words out again
+  var refitTimer;
+  window.addEventListener('resize', function () {
+    clearTimeout(refitTimer);
+    refitTimer = setTimeout(function () {
+      Array.prototype.forEach.call(document.querySelectorAll('button[data-lang]'), function (b) { setLabel(b, +b.dataset.w, b.dataset.lang); });
+      fitAll();
+    }, 150);
   });
   function hasPron() { return save.pron !== false && S.translit('a', save.target) !== ''; }
 
@@ -179,7 +215,7 @@
       var b = document.createElement('button');
       setLabel(b, o, save.target);
       b.addEventListener('click', function () { answer(o, b); });
-      box.appendChild(b);
+      box.appendChild(b); fitLabel(b);
     });
     g.busy = false; g.qmiss = false;
   }
@@ -212,9 +248,12 @@
 
   function startLevel(level) { startRound('level', level); }
 
+  var MAX_ROWS = 6; // word pairs on screen at once
+
   /** How many rows fit between the top of the lists and the bottom of the screen (no scrolling). */
   function visibleSlots(total) {
-    var ul = $('list-native');
+    var ul = $('list-native'), panels = $('panels');
+    panels.classList.add('measure'); // measured from the top; centred afterwards
     ul.innerHTML = '';
     var probe = document.createElement('li'), b = document.createElement('button');
     b.textContent = 'Mg'; probe.appendChild(b); ul.appendChild(probe);
@@ -223,8 +262,9 @@
     var gap = parseFloat(getComputedStyle(ul).rowGap) || 8;
     var avail = window.innerHeight - ul.getBoundingClientRect().top - 28;
     ul.innerHTML = '';
+    panels.classList.remove('measure');
     var n = Math.floor((avail + gap) / (rowH + gap));
-    return Math.max(3, Math.min(total, n));
+    return Math.max(3, Math.min(total, n, MAX_ROWS));
   }
 
   function render(leftIdx, rightIdx) {
@@ -237,6 +277,7 @@
       var li = document.createElement('li');
       li.appendChild(makeButton(idx, lang, side)); ul.appendChild(li);
     });
+    Array.prototype.forEach.call(ul.querySelectorAll('button'), fitLabel);
   }
   function makeButton(idx, lang, side) {
     var b = document.createElement('button');
