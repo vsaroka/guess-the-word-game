@@ -95,7 +95,7 @@
     setLangButton($('pick-native'), save.native); setLangButton($('pick-target'), save.target);
     refreshStart(); show('screen-start');
   } };
-  var TITLES = { words: 'Word training', verbs: 'Verb training', grammar: 'Grammar training' };
+  var TITLES = { words: 'Word training', verbs: 'Verb training', grammar: 'Grammar training', articles: 'Article trainer' };
   function setDrawer(open) {
     $('drawer').classList.toggle('open', open);
     $('drawer').setAttribute('aria-hidden', open ? 'false' : 'true');
@@ -123,9 +123,9 @@
   }
 
   function show(screen) {
-    ['screen-start', 'screen-game', 'screen-stats', 'screen-verbs', 'screen-verb-game', 'screen-grammar', 'screen-grammar-game'].forEach(function (s) { $(s).classList.toggle('hidden', s !== screen); });
+    ['screen-start', 'screen-game', 'screen-stats', 'screen-verbs', 'screen-verb-game', 'screen-grammar', 'screen-grammar-game', 'screen-articles', 'screen-article-game'].forEach(function (s) { $(s).classList.toggle('hidden', s !== screen); });
     document.body.classList.toggle('playing', screen === 'screen-game'); // game screen never scrolls
-    document.body.classList.toggle('in-game', screen === 'screen-game' || screen === 'screen-verb-game' || screen === 'screen-grammar-game'); // no top bar while playing
+    document.body.classList.toggle('in-game', screen === 'screen-game' || screen === 'screen-verb-game' || screen === 'screen-grammar-game' || screen === 'screen-article-game'); // no top bar while playing
   }
 
   function word(idx, lang) { return V.ENTRIES[idx][lang]; }
