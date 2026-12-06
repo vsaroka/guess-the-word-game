@@ -29,17 +29,18 @@ button.small { padding: 4px 10px; }
 @media (prefers-reduced-motion: reduce) { #bar-fill.blink { animation: none; } }
 .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
 .panel h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 8px; }
-ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-li button { width: 100%; text-align: left; font-size: 22px; min-height: 72px; padding: 18px 16px; line-height: 1.25; }
+ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+/* every word box has the same fixed height; long words shrink to fit (game.js fitLabel) */
+li button { width: 100%; text-align: left; font-size: 22px; height: 76px; min-height: 0; padding: 0 16px; border-radius: 16px; line-height: 1.2; overflow: hidden; }
 li button.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 li button.done { background: var(--ok); color: #fff; border-color: var(--ok); cursor: default; opacity: .85; }
-li button .picto, .quiz-options button .picto { margin-right: 10px; }
+li button .picto, .quiz-options button .picto { flex: none; margin-right: 10px; font-size: 1.45em; line-height: 1; }
 li button, .quiz-options button { display: flex; align-items: center; }
 .w { flex: 1; min-width: 0; }
 .pron { display: block; font-size: 14px; line-height: 1.2; margin-top: 2px; opacity: .7; font-style: italic; }
 .say { flex: none; margin: -8px -8px -8px 6px; padding: 8px 10px; border-radius: 10px; font-size: 18px; line-height: 1; cursor: pointer; }
 .say:active { background: rgba(127, 127, 127, .25); }
-body.with-pron li button { min-height: 84px; }
+body.with-pron li button { height: 88px; }
 .picto svg { vertical-align: -0.2em; }
 .check { display: block; margin: 10px 0; font-size: 15px; color: var(--muted, inherit); }
 .check input { width: 20px; height: 20px; vertical-align: middle; margin-right: 8px; }
@@ -54,8 +55,11 @@ body { -webkit-tap-highlight-color: transparent; padding: env(safe-area-inset-to
 @media (max-width: 480px) {
   main { padding: 8px; }
   .card { margin-top: 4vh; padding: 16px; }
-  .panels { gap: 8px; }
-  li button { font-size: 19px; min-height: 68px; padding: 16px 10px; overflow-wrap: anywhere; }
+  .panels { gap: 14px; }
+  ul { gap: 10px; }
+  li button { font-size: 19px; height: 68px; padding: 0 10px; overflow-wrap: anywhere; }
+  body.with-pron li button { height: 84px; }
+  li button .picto { margin-right: 8px; }
   .hud { font-size: 14px; gap: 8px; }
 }
 .pop { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(380px, calc(100% - 32px)); background: var(--card); color: var(--text); border: 2px solid var(--accent, #4f7cff); border-radius: 14px; padding: 12px 14px; box-shadow: 0 8px 30px rgba(0,0,0,.35); z-index: 20; }
@@ -68,6 +72,11 @@ body { -webkit-tap-highlight-color: transparent; padding: env(safe-area-inset-to
 .overlay .card { width: min(420px, 100%); }
 body.playing { overflow: hidden; height: 100dvh; }
 body.playing .panels { margin-top: 8px; }
+/* game screen: the word boxes sit in the middle of the space below the time bar */
+body.playing main { height: 100%; display: flex; flex-direction: column; }
+body.playing #screen-game:not(.hidden) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+body.playing #screen-game .panels { margin: auto 0; }
+body.playing #screen-game .panels.measure { margin: 8px 0 auto; }
 .version { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 16px 0; }
 .tile { border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 2px; }
