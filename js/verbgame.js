@@ -121,7 +121,7 @@
     $('vq-inf').textContent = q.verb;
     var gl = gloss(v);
     $('vq-gloss').textContent = gl ? '(' + gl + ')' : '';
-    $('vq-person').textContent = L.persons[q.p];
+    $('vq-person').textContent = v.only ? 'il' : L.persons[q.p]; // impersonal verbs: "il faut"
     $('vq-blank').textContent = '…'; $('vq-blank').classList.remove('done');
     var box = $('vq-options'); box.innerHTML = '';
     q.options.forEach(function (o) {
