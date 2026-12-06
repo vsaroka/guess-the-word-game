@@ -21,6 +21,7 @@
     <p class="drawer-sub">Choose what to train</p>
     <button class="drawer-item" data-mode="words"><span class="di-icon" aria-hidden="true">🔤</span><span><strong>Word training</strong><small>Match words with their translations</small></span></button>
     <button class="drawer-item" data-mode="verbs"><span class="di-icon" aria-hidden="true">🔁</span><span><strong>Verb training</strong><small>Conjugate regular and irregular verbs</small></span></button>
+    <button class="drawer-item" data-mode="grammar"><span class="di-icon" aria-hidden="true">📘</span><span><strong>Grammar training</strong><small>German and English A1, French Découvertes 1–3</small></span></button>
     <p id="drawer-version" class="version"></p>
   </nav>
 
@@ -66,6 +67,41 @@
       <div class="row">
         <button id="btn-verbs-start" class="primary">Start</button>
         <button id="btn-verbs-weak">Practice mistakes (0)</button>
+      </div>
+    </section>
+
+    <section id="screen-grammar" class="card hidden">
+      <h1>Grammar training</h1>
+      <p class="sub">Fill the gap with the right word. Each answer comes with a short explanation.</p>
+      <div class="row langs">
+        <div class="lang-field"><span>I speak</span><button id="gpick-native" class="lang-btn"></button></div>
+        <div class="lang-field"><span>Grammar in</span><button id="gpick-lang" class="lang-btn"></button></div>
+      </div>
+      <p class="field-label"><span id="g-topics-label">Topics</span> <button id="g-all" class="link-btn"></button></p>
+      <div id="g-topics" class="chips"></div>
+      <p id="g-info" class="sub"></p>
+      <div class="row">
+        <button id="btn-grammar-start" class="primary">Start</button>
+        <button id="btn-grammar-weak">Practice mistakes (0)</button>
+      </div>
+    </section>
+
+    <section id="screen-grammar-game" class="hidden">
+      <header class="hud">
+        <div id="ghud-label"></div>
+        <div>Right <strong id="ghud-score">0</strong></div>
+        <button id="btn-gquit" class="ghost small">Menu</button>
+      </header>
+      <div class="bar"><div id="gbar-fill" class="progress"></div></div>
+      <div class="verb-q">
+        <p id="gq-count" class="quiz-count"></p>
+        <p class="gq-top"><span id="gq-topic" class="vq-tense"></span> <button id="gq-rule-btn" class="ghost small" aria-expanded="false">💡 Rule</button></p>
+        <p id="gq-rule" class="gq-rule hidden"></p>
+        <div class="vq-sentence gq-sentence"><span id="gq-before"></span><span id="gq-blank" class="vq-blank">…</span><span id="gq-after"></span></div>
+        <p id="gq-tr" class="gq-tr"></p>
+        <div id="gq-options" class="quiz-options"></div>
+        <p id="gq-why" class="gq-why hidden"></p>
+        <button id="gq-next" class="primary hidden">Next</button>
       </div>
     </section>
 
@@ -159,6 +195,8 @@
   <script src="js/verbs.js"></script>
   <script src="js/game.js"></script>
   <script src="js/verbgame.js"></script>
+  <script src="js/grammar.js"></script>
+  <script src="js/grammargame.js"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       navigator.serviceWorker.register('sw.js').catch(function () {});
