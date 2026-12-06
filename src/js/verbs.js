@@ -152,8 +152,19 @@
   function frRefl(forms) {
     return forms.map(function (f, i) { return /^[aeéèêiouh]/.test(f) && i !== 3 && i !== 4 ? FR_REFL[i][0] + "'" + f : FR_REFL[i] + ' ' + f; });
   }
+  // impératif: only tu, nous, vous; a few verbs have their own forms, some have none
+  var FR_IMPV = { 'être': ['sois', 'soyons', 'soyez'], avoir: ['aie', 'ayons', 'ayez'], savoir: ['sache', 'sachons', 'sachez'], vouloir: ['veuille', 'veuillons', 'veuillez'], aller: ['va', 'allons', 'allez'] };
+  var FR_NO_IMPV = { pouvoir: 1, devoir: 1, falloir: 1 };
+  var FR_IMPV_REFL = ['moi', 'toi', 'soi', 'nous', 'vous', 'soi'];
+  /** Impératif: the present forms of tu / nous / vous; "tu parles" loses its s (parle, ouvre); reflexive: lève-toi. */
+  function frImperative(v) {
+    var own = FR_IMPV[v.inf];
+    var f = [null, own ? own[0] : v.pres[1].replace(/es$/, 'e'), null, own ? own[1] : v.pres[3], own ? own[2] : v.pres[4], null];
+    return v.refl ? f.map(function (x, i) { return x && x + '-' + FR_IMPV_REFL[i]; }) : f;
+  }
   function frForms(v, tense) {
     var f;
+    if (tense === 'imperative') return frImperative(v);
     if (tense === 'present') f = v.pres.slice();
     else if (tense === 'imperfect') f = v.impForms ? v.impForms.slice() : FR_IMP.map(function (e) { return v.imp + e; });
     else if (tense === 'future') f = FR_FUT.map(function (e) { return v.fut + e; });
@@ -171,6 +182,7 @@
   function frTraps(v, tense, p) {
     var inf = v.refl ? v.inf.slice(3) : v.inf, r = frRegular(inf), out = [];
     var fake = { inf: inf, pres: r.pres, imp: r.imp, fut: r.fut, pp: r.pp, aux: v.aux, refl: v.refl };
+    if (tense === 'imperative') out.push(frForms(v, 'present')[p]); // "parles", "nous nous levons": the present instead
     out.push(frForms(fake, tense)[p]);
     if (v.book) { // the other spelling mistakes: no accent change, accent change everywhere
       out.push(frForms({ pres: v.pres.map(function (f, i) { return i === 3 || i === 4 ? f : r.pres[i]; }), refl: v.refl }, 'present')[p]);
@@ -185,7 +197,8 @@
   }
 
   /** The full sentence for feedback: "j'ai parlé", "il est allé". */
-  function frSentence(p, form) {
+  function frSentence(p, form, tense) {
+    if (tense === 'imperative') return form[0].toUpperCase() + form.slice(1) + ' !';
     var who = ['je', 'tu', 'il', 'nous', 'vous', 'ils'][p];
     if (p === 0 && /^[aeéèêiîoôuûh]/i.test(form)) return "j'" + form;
     return who + ' ' + form;
@@ -272,7 +285,9 @@
   var LANGS = {
     fr: {
       persons: FR_PERSONS,
-      tenses: [{ id: 'present', label: 'Présent' }, { id: 'perfect', label: 'Passé composé' }, { id: 'imperfect', label: 'Imparfait' }, { id: 'future', label: 'Futur simple' }],
+      tenses: [{ id: 'present', label: 'Présent' }, { id: 'perfect', label: 'Passé composé' }, { id: 'imperfect', label: 'Imparfait' }, { id: 'future', label: 'Futur simple' }, { id: 'imperative', label: 'Impératif' }],
+      only: { imperative: [1, 3, 4] }, // persons a tense has
+      hasTense: function (v, t) { return t !== 'imperative' || !FR_NO_IMPV[v.inf]; },
       verbs: frVerbs(), forms: frForms, traps: frTraps, alts: frAlts, sentence: frSentence
     },
     en: {
@@ -292,7 +307,9 @@
     L.verbs.forEach(function (v) {
       if (group === 'book' ? !v.book : group !== 'all' && v.group !== group) return;
       tenses.forEach(function (t) {
-        L.persons.forEach(function (_, p) { if (!v.only || v.only.indexOf(p) >= 0) out.push({ lang: lang, verb: v.inf, tense: t, p: p }); });
+        if (L.hasTense && !L.hasTense(v, t)) return;
+        var only = L.only && L.only[t];
+        L.persons.forEach(function (_, p) { if ((!v.only || v.only.indexOf(p) >= 0) && (!only || only.indexOf(p) >= 0)) out.push({ lang: lang, verb: v.inf, tense: t, p: p }); });
       });
     });
     return out;
@@ -351,13 +368,13 @@
 
   function table(lang, inf, tense) {
     var L = LANGS[lang], f = L.forms(find(lang, inf), tense);
-    return f.map(function (form, p) { return L.sentence(p, form); });
+    return f.map(function (form, p) { return form && L.sentence(p, form, tense); }).filter(Boolean);
   }
 
   return {
     LANGS: LANGS, OPTIONS: OPTIONS, languages: function () { return Object.keys(LANGS); },
     find: find, items: items, answer: answer, options: options, round: round, itemKey: itemKey,
     tenseLabel: tenseLabel, table: table,
-    sentence: function (it, form) { return LANGS[it.lang].sentence(it.p, form); }
+    sentence: function (it, form) { return LANGS[it.lang].sentence(it.p, form, it.tense); }
   };
 });

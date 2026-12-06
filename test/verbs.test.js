@@ -63,6 +63,14 @@ test('Découvertes 3 verbs come first and change their spelling correctly', () =
   assert.strictEqual(t('se battre', 'perfect').split(', ')[1], "tu t'es battu");
   assert.strictEqual(t('convaincre', 'present').split(', ')[3], 'nous convainquons');
   assert.deepStrictEqual(Verbs.items('fr', 'book', ['future']).filter(i => i.verb === 'falloir').map(i => Verbs.answer(i)), ['faudra']);
+  assert.strictEqual(t('parler', 'imperative'), 'Parle !, Parlons !, Parlez !');
+  assert.strictEqual(t('se lever', 'imperative'), 'Lève-toi !, Levons-nous !, Levez-vous !');
+  assert.strictEqual(t('être', 'imperative'), 'Sois !, Soyons !, Soyez !');
+  assert.strictEqual(t('aller', 'imperative'), 'Va !, Allons !, Allez !');
+  assert.strictEqual(t('offrir', 'imperative').split(', ')[0], 'Offre !');
+  assert.strictEqual(t('finir', 'imperative').split(', ')[0], 'Finis !');
+  assert.strictEqual(t('faire', 'imperative'), 'Fais !, Faisons !, Faites !');
+  assert.strictEqual(Verbs.items('fr', 'all', ['imperative']).filter(i => ['pouvoir', 'devoir', 'falloir'].includes(i.verb)).length, 0);
   assert.strictEqual(t('mentir', 'present'), 'je mens, tu mens, il ment, nous mentons, vous mentez, ils mentent');
   assert.strictEqual(t('réfléchir', 'present').split(', ')[3], 'nous réfléchissons');
   // "je paye" is also right, so it is never offered as a wrong answer
