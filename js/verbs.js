@@ -77,7 +77,11 @@
     // impersonal: only "il faut"
     ['falloir', 'must', 'faut faut faut faut faut faut', 'fall', 'faudr', 'fallu', '', [2]],
     ['découvrir', 'to discover', 'découvre découvres découvre découvrons découvrez découvrent', 'découvr', 'découvrir', 'découvert'],
-    ['offrir', 'to offer', 'offre offres offre offrons offrez offrent', 'offr', 'offrir', 'offert']
+    ['offrir', 'to offer', 'offre offres offre offrons offrez offrent', 'offr', 'offrir', 'offert'],
+    ['plaire', 'to please', 'plais plais plaît plaisons plaisez plaisent', 'plais', 'plair', 'plu'],
+    ['pleuvoir', 'to rain', 'pleut pleut pleut pleut pleut pleut', 'pleuv', 'pleuvr', 'plu', '', [2]],
+    ['devenir', 'to become', 'deviens deviens devient devenons devenez deviennent', 'deven', 'deviendr', 'devenu', 'ê'],
+    ['revenir', 'to come back', 'reviens reviens revient revenons revenez reviennent', 'reven', 'reviendr', 'revenu', 'ê']
   ];
 
   /* After the -er verbs, the book goes on with -dre verbs and then -ir verbs (from the lists above), with German meanings. */
@@ -91,7 +95,10 @@
     ['connaître', 'kennen'], ['disparaître', 'verschwinden'], ['courir', 'laufen'], ['convaincre', 'überzeugen'], ['croire', 'glauben'],
     ['devoir', 'müssen'], ['dire', 'sagen'], ['écrire', 'schreiben'], ['décrire', 'beschreiben'], ['inscrire', 'einschreiben'],
     ['prescrire', 'verschreiben'], ['être', 'sein'], ['faire', 'machen'], ['falloir', 'müssen (il faut)'], ['lire', 'lesen'],
-    ['mettre', 'legen'], ['mourir', 'sterben'], ['ouvrir', 'öffnen'], ['découvrir', 'entdecken'], ['offrir', 'schenken']
+    ['mettre', 'legen'], ['mourir', 'sterben'], ['ouvrir', 'öffnen'], ['découvrir', 'entdecken'], ['offrir', 'schenken'],
+    ['plaire', 'gefallen'], ['pleuvoir', 'regnen'], ['pouvoir', 'können'], ['prendre', 'nehmen'], ['rire', 'lachen'],
+    ['savoir', 'wissen'], ['venir', 'kommen'], ['devenir', 'werden'], ['revenir', 'zurückkommen'], ['vivre', 'leben'],
+    ['voir', 'sehen'], ['vouloir', 'wollen']
   ];
 
   /* Verbs from the Découvertes 3 book (Bavaria): -er verbs whose spelling changes, and two reflexive ones.
@@ -154,7 +161,7 @@
   }
   // impératif: only tu, nous, vous; a few verbs have their own forms, some have none
   var FR_IMPV = { 'être': ['sois', 'soyons', 'soyez'], avoir: ['aie', 'ayons', 'ayez'], savoir: ['sache', 'sachons', 'sachez'], vouloir: ['veuille', 'veuillons', 'veuillez'], aller: ['va', 'allons', 'allez'] };
-  var FR_NO_IMPV = { pouvoir: 1, devoir: 1, falloir: 1 };
+  var FR_NO_IMPV = { pouvoir: 1, devoir: 1, falloir: 1, pleuvoir: 1 };
   var FR_IMPV_REFL = ['moi', 'toi', 'soi', 'nous', 'vous', 'soi'];
   /** Impératif: the present forms of tu / nous / vous; "tu parles" loses its s (parle, ouvre); reflexive: lève-toi. */
   function frImperative(v) {
@@ -368,7 +375,8 @@
 
   function table(lang, inf, tense) {
     var L = LANGS[lang], f = L.forms(find(lang, inf), tense);
-    return f.map(function (form, p) { return form && L.sentence(p, form, tense); }).filter(Boolean);
+    var v = find(lang, inf);
+    return f.map(function (form, p) { return form && (!v.only || v.only.indexOf(p) >= 0) && L.sentence(p, form, tense); }).filter(Boolean);
   }
 
   return {
