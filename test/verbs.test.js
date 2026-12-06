@@ -1,0 +1,45 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const Verbs = require('../src/js/verbs.js');
+const Flags = require('../src/js/flags.js');
+const Vocab = require('../src/js/vocab.js');
+
+const allTenses = lang => Verbs.LANGS[lang].tenses.map(t => t.id);
+
+test('known conjugations are right', () => {
+  const t = (lang, inf, tense) => Verbs.table(lang, inf, tense).join(', ');
+  assert.strictEqual(t('fr', 'aller', 'present'), 'je vais, tu vas, il va, nous allons, vous allez, ils vont');
+  assert.strictEqual(t('fr', 'aller', 'perfect'), 'je suis allé, tu es allé, il est allé, nous sommes allés, vous êtes allés, ils sont allés');
+  assert.strictEqual(t('fr', 'finir', 'present'), 'je finis, tu finis, il finit, nous finissons, vous finissez, ils finissent');
+  assert.strictEqual(t('fr', 'vendre', 'future'), 'je vendrai, tu vendras, il vendra, nous vendrons, vous vendrez, ils vendront');
+  assert.strictEqual(t('fr', 'être', 'imperfect'), "j'étais, tu étais, il était, nous étions, vous étiez, ils étaient");
+  assert.strictEqual(t('fr', 'avoir', 'perfect').split(', ')[0], "j'ai eu");
+  assert.strictEqual(t('en', 'be', 'present'), 'I am, you are, she is, we are, they are');
+  assert.strictEqual(t('en', 'go', 'perfect'), 'I have gone, you have gone, she has gone, we have gone, they have gone');
+  assert.strictEqual(t('en', 'study', 'present').split(', ')[2], 'she studies');
+});
+
+test('every question has the right answer exactly once among 4-5 different options', () => {
+  for (const lang of Verbs.languages()) {
+    for (const it of Verbs.items(lang, 'all', allTenses(lang))) {
+      const o = Verbs.options(it), a = Verbs.answer(it);
+      assert.ok(o.length >= 4 && o.length <= Verbs.OPTIONS, lang + ' ' + it.verb + ' ' + o.length);
+      assert.strictEqual(new Set(o).size, o.length);
+      assert.strictEqual(o.filter(x => x === a).length, 1);
+    }
+  }
+});
+
+test('a round has 10 different questions from the chosen group and tenses', () => {
+  const r = Verbs.round('fr', 'irregular', ['present', 'future'], 10, {});
+  assert.strictEqual(r.length, 10);
+  assert.strictEqual(new Set(r.map(Verbs.itemKey)).size, 10);
+  r.forEach(q => {
+    assert.strictEqual(Verbs.find('fr', q.verb).group, 'irregular');
+    assert.ok(['present', 'future'].includes(q.tense));
+  });
+});
+
+test('every language in the game has a flag', () => {
+  Object.keys(Vocab.LANGUAGES).forEach(l => assert.ok(Flags.svg(l).startsWith('<svg'), l));
+});

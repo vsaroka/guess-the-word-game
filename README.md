@@ -1,6 +1,6 @@
 # Guess the Word
 
-Browser prototype of a vocabulary game. The left panel lists words in the language you already know
+Browser prototype of a vocabulary game, with a verb trainer (side menu → Verb training: regular and irregular verbs in French and English, verbs.js). The left panel lists words in the language you already know
 (e.g. German); the right panel lists shuffled translations in the language you want to learn (e.g. French).
 Select a word on the left, then its translation on the right, before the timer runs out.
 

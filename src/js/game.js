@@ -1,10 +1,10 @@
 (function () {
-  var V = window.Vocab, L = window.Levels, P = window.Pictos, S = window.Speech;
+  var V = window.Vocab, L = window.Levels, P = window.Pictos, S = window.Speech, F = window.Flags;
   var $ = function (id) { return document.getElementById(id); };
   var STORE = 'guess-the-word-v1';
   var PAIR_FLASH_MS = 500; // a matched pair stays visible (green) this long before it is replaced
 
-  function defaults() { return { native: 'de', target: 'fr', best: {}, score: 0, failed: {}, stats: {}, last: {}, picto: true }; }
+  function defaults() { return { native: 'de', target: 'fr', best: {}, score: 0, failed: {}, stats: {}, last: {}, picto: true, mode: 'words' }; }
   function load() {
     try { return Object.assign(defaults(), JSON.parse(localStorage.getItem(STORE))); }
     catch (e) { return defaults(); }
@@ -66,17 +66,54 @@
     if (f[k] > 1) f[k]--; else delete f[k];
   }
 
-  function fillSelect(sel, value) {
-    sel.innerHTML = '';
-    Object.keys(V.LANGUAGES).forEach(function (c) {
-      var o = document.createElement('option'); o.value = c; o.textContent = V.LANGUAGES[c];
-      if (c === value) o.selected = true; sel.appendChild(o);
+  /* ---------- language pickers with country flags ---------- */
+
+  function flag(lang) { return F ? F.svg(lang) : ''; }
+  /** A language with its flag, as HTML (names come from our own vocabulary file). */
+  function langHtml(lang) { return flag(lang) + '<span class="lang-name">' + V.LANGUAGES[lang] + '</span>'; }
+  function setLangButton(b, lang) { b.innerHTML = langHtml(lang) + '<span class="caret" aria-hidden="true">▾</span>'; b.dataset.lang = lang; }
+
+  /** Opens the language list. `codes`: the languages offered; `blocked`: one shown greyed out; `pick(code)` on a choice. */
+  function openPicker(title, codes, current, blocked, pick) {
+    $('picker-title').textContent = title;
+    var list = $('picker-list'); list.innerHTML = '';
+    codes.forEach(function (c) {
+      var b = document.createElement('button');
+      b.className = 'lang-opt' + (c === current ? ' sel' : '');
+      b.innerHTML = langHtml(c);
+      b.disabled = c === blocked;
+      b.onclick = function () { closePicker(); pick(c); };
+      list.appendChild(b);
     });
+    $('picker').classList.remove('hidden');
+  }
+  function closePicker() { $('picker').classList.add('hidden'); }
+
+  /* ---------- side menu: word training or verb training ---------- */
+
+  var homes = { words: function () {
+    setLangButton($('pick-native'), save.native); setLangButton($('pick-target'), save.target);
+    refreshStart(); show('screen-start');
+  } };
+  var TITLES = { words: 'Word training', verbs: 'Verb training' };
+  function setDrawer(open) {
+    $('drawer').classList.toggle('open', open);
+    $('drawer').setAttribute('aria-hidden', open ? 'false' : 'true');
+    $('btn-menu').setAttribute('aria-expanded', open ? 'true' : 'false');
+    $('scrim').classList.toggle('hidden', !open);
+  }
+  function setMode(mode) {
+    if (!homes[mode]) mode = 'words';
+    save.mode = mode; persist();
+    $('topbar-title').textContent = TITLES[mode];
+    Array.prototype.forEach.call(document.querySelectorAll('.drawer-item'), function (b) { b.classList.toggle('sel', b.dataset.mode === mode); });
+    setDrawer(false);
+    homes[mode]();
   }
 
   function refreshStart() {
     var n = failedIdx().length;
-    $('progress-info').textContent = 'Next level: ' + unlocked() + ' (' + key().replace('>', ' → ') + ')';
+    $('progress-info').innerHTML = 'Next level: ' + unlocked() + ' · ' + flag(save.native) + ' → ' + flag(save.target);
     $('btn-practice').textContent = 'Practice failed words (' + n + ')';
     $('btn-practice').disabled = n === 0 || save.native === save.target;
     var same = save.native === save.target, last = save.last[key()];
@@ -86,8 +123,9 @@
   }
 
   function show(screen) {
-    ['screen-start', 'screen-game', 'screen-stats'].forEach(function (s) { $(s).classList.toggle('hidden', s !== screen); });
+    ['screen-start', 'screen-game', 'screen-stats', 'screen-verbs', 'screen-verb-game'].forEach(function (s) { $(s).classList.toggle('hidden', s !== screen); });
     document.body.classList.toggle('playing', screen === 'screen-game'); // game screen never scrolls
+    document.body.classList.toggle('in-game', screen === 'screen-game' || screen === 'screen-verb-game'); // no top bar while playing
   }
 
   function word(idx, lang) { return V.ENTRIES[idx][lang]; }
@@ -182,8 +220,8 @@
           strikes: {}, forfeits: 0, sel: null, selR: null, timeLeft: p.time, over: false, options: pick.options, qi: 0, busy: false, same: sameWords,
           run: run || null, total: p.time + (run ? run.carry : 0) };
     g.timeLeft = g.total;
-    $('title-native').textContent = V.LANGUAGES[save.native];
-    $('title-target').textContent = V.LANGUAGES[save.target];
+    $('title-native').innerHTML = langHtml(save.native);
+    $('title-target').innerHTML = langHtml(save.target);
     hideOverlay();
     document.body.classList.toggle('with-pron', hasPron()); // rows get room for the reading line
     show('screen-game');
@@ -504,7 +542,9 @@
   }
   function hidePop() { clearTimeout(popTimer); popTimer = null; $('marathon-pop').classList.add('hidden'); }
 
-  function overlay(title, text, primary, onPrimary, extras) {
+  function overlay(title, text, primary, onPrimary, extras, list) {
+    var ul = $('ov-list'); ul.innerHTML = ''; ul.classList.toggle('hidden', !(list && list.length));
+    (list || []).forEach(function (x) { var li = document.createElement('li'); li.textContent = x; ul.appendChild(li); });
     var box = $('ov-extra'); box.innerHTML = '';
     (extras || []).forEach(function (x) {
       var b = document.createElement('button'); b.className = 'ghost'; b.textContent = x.label; b.onclick = x.fn; box.appendChild(b);
@@ -516,7 +556,7 @@
   }
   function hideOverlay() { $('overlay').classList.add('hidden'); }
 
-  function toMenu() { stopTimer(); hidePop(); hideOverlay(); refreshStart(); show('screen-start'); }
+  function toMenu() { stopTimer(); hidePop(); hideOverlay(); setMode(save.mode); }
 
   /* ---------- statistics ---------- */
 
@@ -584,27 +624,25 @@
   /* ---------- init ---------- */
 
   function init() {
-    fillSelect($('sel-native'), save.native); fillSelect($('sel-target'), save.target);
-    // the same language can never be chosen on both sides: it is greyed out in the other list
-    function lockSame() {
-      [['sel-native', 'sel-target'], ['sel-target', 'sel-native']].forEach(function (p) {
-        var other = $(p[1]).value;
-        Array.prototype.forEach.call($(p[0]).options, function (o) { o.disabled = o.value === other; });
-      });
-    }
     if (save.native === save.target) { // repair an invalid saved pair
       save.target = Object.keys(V.LANGUAGES).filter(function (c) { return c !== save.native; })[0];
-      fillSelect($('sel-target'), save.target);
     }
     function changed() {
-      save.native = $('sel-native').value; save.target = $('sel-target').value;
-      lockSame();
+      setLangButton($('pick-native'), save.native); setLangButton($('pick-target'), save.target);
       var same = save.native === save.target;
       $('btn-start').disabled = same; $('btn-marathon').disabled = same; $('btn-stats').disabled = same;
       persist(); refreshStart();
     }
-    lockSame();
-    $('sel-native').onchange = $('sel-target').onchange = changed;
+    // the same language can never be chosen on both sides: it is greyed out in the other list
+    var codes = Object.keys(V.LANGUAGES);
+    $('pick-native').onclick = function () { openPicker('I speak', codes, save.native, save.target, function (c) { save.native = c; changed(); }); };
+    $('pick-target').onclick = function () { openPicker('I want to learn', codes, save.target, save.native, function (c) { save.target = c; changed(); }); };
+    $('picker-close').onclick = closePicker;
+    $('picker').addEventListener('click', function (e) { if (e.target === $('picker')) closePicker(); });
+    $('btn-menu').onclick = function () { setDrawer(!$('drawer').classList.contains('open')); };
+    $('scrim').onclick = function () { setDrawer(false); };
+    Array.prototype.forEach.call(document.querySelectorAll('.drawer-item'), function (b) { b.onclick = function () { setMode(b.dataset.mode); }; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setDrawer(false); closePicker(); } });
     $('chk-picto').checked = save.picto !== false;
     $('chk-picto').onchange = function () { save.picto = $('chk-picto').checked; persist(); };
     $('chk-pron').checked = save.pron !== false;
@@ -624,8 +662,16 @@
     $('btn-quit').onclick = toMenu;
     $('ov-secondary').onclick = toMenu;
     var v = window.APP_VERSION;
-    if (v) $('version').textContent = 'Version ' + v.version + ' · built ' + v.built + (v.commit ? ' · ' + v.commit : '');
-    changed(); show('screen-start');
+    if (v) $('version').textContent = $('drawer-version').textContent = 'Version ' + v.version + ' · built ' + v.built + (v.commit ? ' · ' + v.commit : '');
+    changed(); setMode(save.mode);
   }
-  init();
+
+  // shared with the verb trainer (verbgame.js), which adds its own home screen
+  window.App = {
+    save: function () { return save; }, persist: persist, show: show, overlay: overlay, hideOverlay: hideOverlay, toMenu: toMenu,
+    openPicker: openPicker, setLangButton: setLangButton, langHtml: langHtml, flag: flag,
+    addMode: function (mode, home) { homes[mode] = home; }
+  };
+  // starts once every script has loaded, so the verb trainer is registered
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
