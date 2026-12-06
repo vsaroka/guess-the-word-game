@@ -121,7 +121,8 @@
     $('vq-inf').textContent = q.verb;
     var gl = gloss(v);
     $('vq-gloss').textContent = gl ? '(' + gl + ')' : '';
-    $('vq-person').textContent = v.only ? 'il' : L.persons[q.p]; // impersonal verbs: "il faut"
+    // impersonal verbs: "il faut"; impératif: the person in brackets, "(nous) … !"
+    $('vq-person').textContent = v.only ? 'il' : q.tense === 'imperative' ? '(' + L.persons[q.p] + ')' : L.persons[q.p];
     $('vq-blank').textContent = '…'; $('vq-blank').classList.remove('done');
     var box = $('vq-options'); box.innerHTML = '';
     q.options.forEach(function (o) {
