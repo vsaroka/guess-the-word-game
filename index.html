@@ -10,13 +10,27 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <header id="topbar" class="topbar">
+    <button id="btn-menu" class="icon" aria-label="Open menu" aria-controls="drawer" aria-expanded="false">☰</button>
+    <span id="topbar-title">Word training</span>
+  </header>
+
+  <div id="scrim" class="scrim hidden"></div>
+  <nav id="drawer" class="drawer" aria-label="App mode" aria-hidden="true">
+    <p class="drawer-head">Guess the Word</p>
+    <p class="drawer-sub">Choose what to train</p>
+    <button class="drawer-item" data-mode="words"><span class="di-icon" aria-hidden="true">🔤</span><span><strong>Word training</strong><small>Match words with their translations</small></span></button>
+    <button class="drawer-item" data-mode="verbs"><span class="di-icon" aria-hidden="true">🔁</span><span><strong>Verb training</strong><small>Conjugate regular and irregular verbs</small></span></button>
+    <p id="drawer-version" class="version"></p>
+  </nav>
+
   <main>
     <section id="screen-start" class="card">
       <h1>Guess the Word</h1>
       <p class="sub">Match each word you know with its translation. Beat the clock across 400 levels.</p>
-      <div class="row">
-        <label>I speak <select id="sel-native"></select></label>
-        <label>I want to learn <select id="sel-target"></select></label>
+      <div class="row langs">
+        <div class="lang-field"><span>I speak</span><button id="pick-native" class="lang-btn"></button></div>
+        <div class="lang-field"><span>I want to learn</span><button id="pick-target" class="lang-btn"></button></div>
       </div>
       <label class="check"><input type="checkbox" id="chk-picto"> Show pictograms next to the words I learn</label>
       <label class="check"><input type="checkbox" id="chk-pron"> Show how to read Cyrillic and Greek words</label>
@@ -35,6 +49,40 @@
         <button id="btn-reset" class="ghost">Reset progress</button>
       </div>
       <p id="version" class="version"></p>
+    </section>
+
+    <section id="screen-verbs" class="card hidden">
+      <h1>Verb training</h1>
+      <p class="sub">Pick the right form of the verb for the person and tense shown.</p>
+      <div class="row langs">
+        <div class="lang-field"><span>I speak</span><button id="vpick-native" class="lang-btn"></button></div>
+        <div class="lang-field"><span>Verbs in</span><button id="vpick-lang" class="lang-btn"></button></div>
+      </div>
+      <p class="field-label">Verbs</p>
+      <div id="v-groups" class="chips" role="radiogroup"></div>
+      <p class="field-label">Tenses</p>
+      <div id="v-tenses" class="chips"></div>
+      <p id="v-info" class="sub"></p>
+      <div class="row">
+        <button id="btn-verbs-start" class="primary">Start</button>
+        <button id="btn-verbs-weak">Practice mistakes (0)</button>
+      </div>
+    </section>
+
+    <section id="screen-verb-game" class="hidden">
+      <header class="hud">
+        <div id="vhud-label"></div>
+        <div>Right <strong id="vhud-score">0</strong></div>
+        <button id="btn-vquit" class="ghost small">Menu</button>
+      </header>
+      <div class="bar"><div id="vbar-fill" class="progress"></div></div>
+      <div class="verb-q">
+        <p id="vq-count" class="quiz-count"></p>
+        <p id="vq-tense" class="vq-tense"></p>
+        <p class="vq-verb"><strong id="vq-inf"></strong> <span id="vq-gloss"></span></p>
+        <div class="vq-sentence"><span id="vq-person"></span> <span id="vq-blank" class="vq-blank">…</span></div>
+        <div id="vq-options" class="quiz-options"></div>
+      </div>
     </section>
 
     <section id="screen-game" class="hidden">
@@ -80,10 +128,19 @@
       </div>
     </div>
 
+    <div id="picker" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="picker-title">
+      <div class="card sheet">
+        <h2 id="picker-title"></h2>
+        <div id="picker-list" class="lang-grid"></div>
+        <button id="picker-close" class="ghost">Cancel</button>
+      </div>
+    </div>
+
     <div id="overlay" class="overlay hidden">
       <div class="card">
         <h2 id="ov-title"></h2>
         <p id="ov-text"></p>
+        <ul id="ov-list" class="ov-list hidden"></ul>
         <div id="ov-extra" class="row"></div>
         <div class="row">
           <button id="ov-primary" class="primary"></button>
@@ -98,7 +155,10 @@
   <script src="js/pictos.js"></script>
   <script src="js/speech.js"></script>
   <script src="js/levels.js"></script>
+  <script src="js/flags.js"></script>
+  <script src="js/verbs.js"></script>
   <script src="js/game.js"></script>
+  <script src="js/verbgame.js"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       navigator.serviceWorker.register('sw.js').catch(function () {});
