@@ -1,6 +1,6 @@
 {
   "name": "guess-the-word-game",
-  "version": "0.30.0",
+  "version": "0.31.0",
   "description": "Browser prototype: match words in your language with translations in the language you learn. 400 timed levels, 1200 words and phrases in 13 languages.",
   "private": true,
   "scripts": {

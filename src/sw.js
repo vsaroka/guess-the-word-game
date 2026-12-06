@@ -1,10 +1,11 @@
 /* Offline cache. Bump CACHE when any cached file changes. */
-var CACHE = 'guess-the-word-v33';
+var CACHE = 'guess-the-word-v34';
 var FILES = [
   './', './index.html', './manifest.webmanifest',
   './css/style.css',
   './js/version.js', './js/vocab.js', './js/pictos.js', './js/speech.js', './js/levels.js',
   './js/flags.js', './js/verbs.js', './js/game.js', './js/verbgame.js',
+  './js/grammar.js', './js/grammargame.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'
 ];
 
