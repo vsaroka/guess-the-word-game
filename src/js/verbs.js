@@ -30,7 +30,8 @@
     ['rester', 'to stay', 'ê'], ['tomber', 'to fall', 'ê'], ['pleurer', 'to cry'], ['marcher', 'to walk'], ['fermer', 'to close'],
     ['finir', 'to finish'], ['choisir', 'to choose'], ['réussir', 'to succeed'], ['grandir', 'to grow'], ['remplir', 'to fill'],
     ['vendre', 'to sell'], ['attendre', 'to wait'], ['répondre', 'to answer'], ['entendre', 'to hear'], ['perdre', 'to lose'],
-    ['rendre', 'to give back'], ['descendre', 'to go down', 'ê']
+    ['rendre', 'to give back'], ['descendre', 'to go down', 'ê'], ['se perdre', 'to get lost', 'ê'],
+    ['avertir', 'to warn'], ['réagir', 'to react'], ['réfléchir', 'to think about']
   ];
 
   // irregular verbs: infinitive, meaning, présent (6 forms), imparfait stem, futur stem, past participle, auxiliary
@@ -62,7 +63,18 @@
     ['vivre', 'to live', 'vis vis vit vivons vivez vivent', 'viv', 'vivr', 'vécu'],
     ['tenir', 'to hold', 'tiens tiens tient tenons tenez tiennent', 'ten', 'tiendr', 'tenu'],
     ['mourir', 'to die', 'meurs meurs meurt mourons mourez meurent', 'mour', 'mourr', 'mort', 'ê'],
-    ['rire', 'to laugh', 'ris ris rit rions riez rient', 'ri', 'rir', 'ri']
+    ['rire', 'to laugh', 'ris ris rit rions riez rient', 'ri', 'rir', 'ri'],
+    ['mentir', 'to lie', 'mens mens ment mentons mentez mentent', 'ment', 'mentir', 'menti'],
+    ['sentir', 'to feel', 'sens sens sent sentons sentez sentent', 'sent', 'sentir', 'senti'],
+    ['servir', 'to serve', 'sers sers sert servons servez servent', 'serv', 'servir', 'servi']
+  ];
+
+  /* After the -er verbs, the book goes on with -dre verbs and then -ir verbs (from the lists above), with German meanings. */
+  var FR_BOOK_MORE = [
+    ['répondre', 'antworten'], ['attendre', 'warten'], ['descendre', 'hinuntergehen'], ['entendre', 'hören'], ['perdre', 'verlieren'],
+    ['se perdre', 'sich verlaufen'], ['rendre', 'zurückgeben'],
+    ['dormir', 'schlafen'], ['mentir', 'lügen'], ['partir', 'weggehen'], ['sentir', 'fühlen'], ['servir', 'servieren'], ['sortir', 'ausgehen'],
+    ['choisir', 'wählen'], ['avertir', 'warnen'], ['finir', 'beenden'], ['réagir', 'reagieren'], ['réfléchir', 'nachdenken'], ['réussir', 'schaffen']
   ];
 
   /* Verbs from the Découvertes 3 book (Bavaria): -er verbs whose spelling changes, and two reflexive ones.
@@ -102,14 +114,20 @@
 
   function frVerbs() {
     var list = FR_BOOK.map(frBook); // the book's verbs come first
+    var rest = [];
     FR_REGULAR.forEach(function (r) {
-      var f = frRegular(r[0]);
-      list.push({ inf: r[0], gloss: r[1], group: 'regular', aux: r[2] === 'ê' ? 'être' : 'avoir', pres: f.pres, imp: f.imp, fut: f.fut, pp: f.pp });
+      var refl = r[0].indexOf('se ') === 0, f = frRegular(refl ? r[0].slice(3) : r[0]);
+      rest.push({ inf: r[0], gloss: r[1], group: 'regular', refl: refl, aux: r[2] === 'ê' ? 'être' : 'avoir', pres: f.pres, imp: f.imp, fut: f.fut, pp: f.pp });
     });
     FR_IRREGULAR.forEach(function (r) {
-      list.push({ inf: r[0], gloss: r[1], group: 'irregular', aux: r[6] === 'ê' ? 'être' : 'avoir', pres: r[2].split(' '), imp: r[3], fut: r[4], pp: r[5] });
+      rest.push({ inf: r[0], gloss: r[1], group: 'irregular', aux: r[6] === 'ê' ? 'être' : 'avoir', pres: r[2].split(' '), imp: r[3], fut: r[4], pp: r[5] });
     });
-    return list;
+    // the book's -dre and -ir verbs follow its -er verbs; every other verb comes after them
+    FR_BOOK_MORE.forEach(function (b) {
+      var v = rest.filter(function (x) { return x.inf === b[0]; })[0];
+      v.book = true; v.de = b[1]; list.push(v);
+    });
+    return list.concat(rest.filter(function (v) { return !v.book; }));
   }
 
   var FR_REFL = ['me', 'te', 'se', 'nous', 'vous', 'se'];
