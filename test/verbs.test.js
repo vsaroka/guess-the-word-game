@@ -47,7 +47,7 @@ test('every language in the game has a flag', () => {
 test('Découvertes 3 verbs come first and change their spelling correctly', () => {
   const t = (inf, tense) => Verbs.table('fr', inf, tense).join(', ');
   assert.strictEqual(Verbs.LANGS.fr.verbs[0].inf, 'chercher');
-  assert.strictEqual(Verbs.items('fr', 'book', ['present']).length, 47 * 6);
+  assert.strictEqual(Verbs.items('fr', 'book', ['present']).length, 71 * 6 + 1);
   assert.strictEqual(t('acheter', 'present'), "j'achète, tu achètes, il achète, nous achetons, vous achetez, ils achètent");
   assert.strictEqual(t('se lever', 'perfect'), 'je me suis levé, tu t\'es levé, il s\'est levé, nous nous sommes levés, vous vous êtes levés, ils se sont levés');
   assert.strictEqual(t('appeler', 'future').split(', ')[0], "j'appellerai");
@@ -58,6 +58,11 @@ test('Découvertes 3 verbs come first and change their spelling correctly', () =
   assert.deepStrictEqual(Verbs.LANGS.fr.verbs.slice(28, 30).map(v => v.inf), ['répondre', 'attendre']);
   assert.strictEqual(Verbs.LANGS.fr.verbs[46].inf, 'réussir');
   assert.strictEqual(t('se perdre', 'perfect').split(', ')[0], 'je me suis perdu');
+  assert.strictEqual(Verbs.LANGS.fr.verbs[47].inf, 'accueillir');
+  assert.strictEqual(Verbs.LANGS.fr.verbs[71].inf, 'offrir');
+  assert.strictEqual(t('se battre', 'perfect').split(', ')[1], "tu t'es battu");
+  assert.strictEqual(t('convaincre', 'present').split(', ')[3], 'nous convainquons');
+  assert.deepStrictEqual(Verbs.items('fr', 'book', ['future']).filter(i => i.verb === 'falloir').map(i => Verbs.answer(i)), ['faudra']);
   assert.strictEqual(t('mentir', 'present'), 'je mens, tu mens, il ment, nous mentons, vous mentez, ils mentent');
   assert.strictEqual(t('réfléchir', 'present').split(', ')[3], 'nous réfléchissons');
   // "je paye" is also right, so it is never offered as a wrong answer

@@ -66,7 +66,18 @@
     ['rire', 'to laugh', 'ris ris rit rions riez rient', 'ri', 'rir', 'ri'],
     ['mentir', 'to lie', 'mens mens ment mentons mentez mentent', 'ment', 'mentir', 'menti'],
     ['sentir', 'to feel', 'sens sens sent sentons sentez sentent', 'sent', 'sentir', 'senti'],
-    ['servir', 'to serve', 'sers sers sert servons servez servent', 'serv', 'servir', 'servi']
+    ['servir', 'to serve', 'sers sers sert servons servez servent', 'serv', 'servir', 'servi'],
+    ['accueillir', 'to welcome', 'accueille accueilles accueille accueillons accueillez accueillent', 'accueill', 'accueiller', 'accueilli'],
+    ['se battre', 'to fight', 'bats bats bat battons battez battent', 'batt', 'battr', 'battu', 'ê'],
+    ['disparaître', 'to disappear', 'disparais disparais disparaît disparaissons disparaissez disparaissent', 'disparaiss', 'disparaîtr', 'disparu'],
+    ['convaincre', 'to convince', 'convaincs convaincs convainc convainquons convainquez convainquent', 'convainqu', 'convaincr', 'convaincu'],
+    ['décrire', 'to describe', 'décris décris décrit décrivons décrivez décrivent', 'décriv', 'décrir', 'décrit'],
+    ['inscrire', 'to register', 'inscris inscris inscrit inscrivons inscrivez inscrivent', 'inscriv', 'inscrir', 'inscrit'],
+    ['prescrire', 'to prescribe', 'prescris prescris prescrit prescrivons prescrivez prescrivent', 'prescriv', 'prescrir', 'prescrit'],
+    // impersonal: only "il faut"
+    ['falloir', 'must', 'faut faut faut faut faut faut', 'fall', 'faudr', 'fallu', '', [2]],
+    ['découvrir', 'to discover', 'découvre découvres découvre découvrons découvrez découvrent', 'découvr', 'découvrir', 'découvert'],
+    ['offrir', 'to offer', 'offre offres offre offrons offrez offrent', 'offr', 'offrir', 'offert']
   ];
 
   /* After the -er verbs, the book goes on with -dre verbs and then -ir verbs (from the lists above), with German meanings. */
@@ -74,7 +85,13 @@
     ['répondre', 'antworten'], ['attendre', 'warten'], ['descendre', 'hinuntergehen'], ['entendre', 'hören'], ['perdre', 'verlieren'],
     ['se perdre', 'sich verlaufen'], ['rendre', 'zurückgeben'],
     ['dormir', 'schlafen'], ['mentir', 'lügen'], ['partir', 'weggehen'], ['sentir', 'fühlen'], ['servir', 'servieren'], ['sortir', 'ausgehen'],
-    ['choisir', 'wählen'], ['avertir', 'warnen'], ['finir', 'beenden'], ['réagir', 'reagieren'], ['réfléchir', 'nachdenken'], ['réussir', 'schaffen']
+    ['choisir', 'wählen'], ['avertir', 'warnen'], ['finir', 'beenden'], ['réagir', 'reagieren'], ['réfléchir', 'nachdenken'], ['réussir', 'schaffen'],
+    // then the irregular verbs, in the book's order
+    ['accueillir', 'empfangen'], ['aller', 'gehen'], ['avoir', 'haben'], ['se battre', 'sich schlagen'], ['boire', 'trinken'],
+    ['connaître', 'kennen'], ['disparaître', 'verschwinden'], ['courir', 'laufen'], ['convaincre', 'überzeugen'], ['croire', 'glauben'],
+    ['devoir', 'müssen'], ['dire', 'sagen'], ['écrire', 'schreiben'], ['décrire', 'beschreiben'], ['inscrire', 'einschreiben'],
+    ['prescrire', 'verschreiben'], ['être', 'sein'], ['faire', 'machen'], ['falloir', 'müssen (il faut)'], ['lire', 'lesen'],
+    ['mettre', 'legen'], ['mourir', 'sterben'], ['ouvrir', 'öffnen'], ['découvrir', 'entdecken'], ['offrir', 'schenken']
   ];
 
   /* Verbs from the Découvertes 3 book (Bavaria): -er verbs whose spelling changes, and two reflexive ones.
@@ -120,7 +137,7 @@
       rest.push({ inf: r[0], gloss: r[1], group: 'regular', refl: refl, aux: r[2] === 'ê' ? 'être' : 'avoir', pres: f.pres, imp: f.imp, fut: f.fut, pp: f.pp });
     });
     FR_IRREGULAR.forEach(function (r) {
-      rest.push({ inf: r[0], gloss: r[1], group: 'irregular', aux: r[6] === 'ê' ? 'être' : 'avoir', pres: r[2].split(' '), imp: r[3], fut: r[4], pp: r[5] });
+      rest.push({ inf: r[0], gloss: r[1], group: 'irregular', refl: r[0].indexOf('se ') === 0, aux: r[6] === 'ê' ? 'être' : 'avoir', pres: r[2].split(' '), imp: r[3], fut: r[4], pp: r[5], only: r[7] });
     });
     // the book's -dre and -ir verbs follow its -er verbs; every other verb comes after them
     FR_BOOK_MORE.forEach(function (b) {
@@ -275,7 +292,7 @@
     L.verbs.forEach(function (v) {
       if (group === 'book' ? !v.book : group !== 'all' && v.group !== group) return;
       tenses.forEach(function (t) {
-        L.persons.forEach(function (_, p) { out.push({ lang: lang, verb: v.inf, tense: t, p: p }); });
+        L.persons.forEach(function (_, p) { if (!v.only || v.only.indexOf(p) >= 0) out.push({ lang: lang, verb: v.inf, tense: t, p: p }); });
       });
     });
     return out;
