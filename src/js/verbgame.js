@@ -4,16 +4,26 @@
   var A = window.App, VB = window.Verbs, V = window.Vocab, S = window.Speech;
   var $ = function (id) { return document.getElementById(id); };
   var ROUND = 10, NEXT_MS = 900;
-  var GROUPS = [['regular', 'Regular'], ['irregular', 'Irregular'], ['all', 'Both']];
+  var GROUPS = [['book', 'Découvertes 3'], ['regular', 'Regular'], ['irregular', 'Irregular'], ['all', 'All']];
+  /** The verb groups a language offers: the Découvertes 3 list only where the language has book verbs. */
+  function groups(lang) {
+    var book = VB.LANGS[lang].verbs.some(function (v) { return v.book; });
+    return GROUPS.filter(function (g) { return book || g[0] !== 'book'; });
+  }
 
   function cfg() {
     var save = A.save();
     var c = save.verb || (save.verb = {});
     if (!VB.LANGS[c.lang]) c.lang = VB.LANGS[save.target] ? save.target : 'fr';
-    if (!c.group) c.group = 'all';
+    if (!c.book) { c.book = true; c.group = 'book'; } // once: start on the Découvertes 3 verbs
     c.tenses = c.tenses || {};
     c.stats = c.stats || {};
     return c;
+  }
+  /** The chosen verb group, or all verbs when this language does not have it (no Découvertes list in English). */
+  function group() {
+    var c = cfg();
+    return groups(c.lang).some(function (g) { return g[0] === c.group; }) ? c.group : 'all';
   }
   function tenses() {
     var c = cfg(), all = VB.LANGS[c.lang].tenses.map(function (t) { return t.id; });
@@ -31,6 +41,7 @@
   function gloss(v) {
     var save = A.save(), c = cfg();
     if (save.native === c.lang) return '';
+    if (save.native === 'de' && v.de) return v.de;
     var e = byEn[v.gloss];
     return e && e[save.native] ? e[save.native] : v.gloss;
   }
@@ -39,7 +50,7 @@
 
   function weakItems() {
     var c = cfg(), st = stats(), ts = tenses();
-    return VB.items(c.lang, c.group, ts).filter(function (it) { var k = st.items[VB.itemKey(it)]; return k && k.miss > 0; })
+    return VB.items(c.lang, group(), ts).filter(function (it) { var k = st.items[VB.itemKey(it)]; return k && k.miss > 0; })
       .sort(function (a, b) { return st.items[VB.itemKey(b)].miss - st.items[VB.itemKey(a)].miss; });
   }
 
@@ -57,8 +68,8 @@
     A.setLangButton($('vpick-native'), save.native);
     A.setLangButton($('vpick-lang'), c.lang);
     var g = $('v-groups'); g.innerHTML = '';
-    GROUPS.forEach(function (x) {
-      g.appendChild(chip(x[1], c.group === x[0], function () { c.group = x[0]; A.persist(); home(); }, true));
+    groups(c.lang).forEach(function (x) {
+      g.appendChild(chip(x[1], group() === x[0], function () { c.group = x[0]; A.persist(); home(); }, true));
     });
     var tbox = $('v-tenses'), on = tenses(); tbox.innerHTML = '';
     L.tenses.forEach(function (t) {
@@ -69,8 +80,9 @@
         c.tenses[c.lang] = next; A.persist(); home();
       }));
     });
-    var reg = L.verbs.filter(function (v) { return v.group === 'regular'; }).length, irr = L.verbs.length - reg;
-    $('v-info').textContent = reg + ' regular and ' + irr + ' irregular verbs' +
+    var book = L.verbs.filter(function (v) { return v.book; }).length;
+    var reg = L.verbs.filter(function (v) { return v.group === 'regular' && !v.book; }).length, irr = L.verbs.length - reg - book;
+    $('v-info').textContent = (book ? book + ' Découvertes 3 verbs, ' : '') + reg + ' regular and ' + irr + ' irregular verbs' +
       (st.total ? ' · ' + st.total + ' answered, ' + Math.round(100 * st.first / st.total) + '% right at the first try' : '');
     var weak = weakItems().length;
     $('btn-verbs-weak').textContent = 'Practice mistakes (' + weak + ')';
@@ -90,7 +102,7 @@
       });
       qs = qs.sort(function () { return Math.random() - 0.5; });
     } else {
-      qs = VB.round(c.lang, c.group, tenses(), ROUND, stats().items);
+      qs = VB.round(c.lang, group(), tenses(), ROUND, stats().items);
     }
     if (!qs.length) { home(); return; }
     r = { qs: qs, i: 0, right: 0, missed: [], miss: false, busy: false, weak: !!weak };
@@ -104,7 +116,7 @@
     $('vhud-label').innerHTML = A.flag(q.lang) + ' ' + (r.weak ? 'Mistakes' : 'Verbs');
     $('vhud-score').textContent = r.right + ' / ' + r.qs.length;
     $('vbar-fill').style.width = (100 * r.i / r.qs.length) + '%';
-    $('vq-count').textContent = 'Question ' + (r.i + 1) + ' / ' + r.qs.length + ' · ' + (v.group === 'regular' ? 'regular' : 'irregular') + ' verb';
+    $('vq-count').textContent = 'Question ' + (r.i + 1) + ' / ' + r.qs.length + ' · ' + (v.book ? 'Découvertes 3' : v.group === 'regular' ? 'regular verb' : 'irregular verb');
     $('vq-tense').textContent = VB.tenseLabel(q.lang, q.tense);
     $('vq-inf').textContent = q.verb;
     var gl = gloss(v);

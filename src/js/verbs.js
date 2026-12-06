@@ -65,8 +65,43 @@
     ['rire', 'to laugh', 'ris ris rit rions riez rient', 'ri', 'rir', 'ri']
   ];
 
+  /* Verbs from the Découvertes 3 book (Bavaria): -er verbs whose spelling changes, and two reflexive ones.
+     [infinitive, German, English, kind] kind: è = e→è (achète), é = é→è (répète), ll = double l (appelle),
+     y = y→i (paie), c = ç before a/o (commençons), g = ge before a/o (mangeons), '' = no change. */
+  var FR_BOOK = [
+    ['chercher', 'suchen', 'to look for', ''], ['acheter', 'kaufen', 'to buy', 'è'], ['répéter', 'wiederholen', 'to repeat', 'é'],
+    ['élever', 'großziehen', 'to raise', 'è'], ['enlever', 'wegnehmen', 'to take off', 'è'], ['se lever', 'aufstehen', 'to get up', 'è'],
+    ['se promener', 'spazieren gehen', 'to go for a walk', 'è'], ['compléter', 'ergänzen', 'to complete', 'é'], ['espérer', 'hoffen', 'to hope', 'é'],
+    ['préférer', 'lieber mögen', 'to prefer', 'é'], ['appeler', 'rufen', 'to call', 'll'], ['envoyer', 'schicken', 'to send', 'y'],
+    ['essayer', 'versuchen', 'to try', 'y'], ['payer', 'bezahlen', 'to pay', 'y'], ['commencer', 'anfangen', 'to begin', 'c'],
+    ['avancer', 'vorankommen', 'to move forward', 'c'], ['lancer', 'werfen', 'to throw', 'c'], ['remplacer', 'ersetzen', 'to replace', 'c'],
+    ['manger', 'essen', 'to eat', 'g'], ['bouger', 'sich bewegen', 'to move', 'g'], ['changer', 'ändern', 'to change', 'g'],
+    ['déménager', 'umziehen', 'to move house', 'g'], ['diriger', 'leiten', 'to lead', 'g'], ['encourager', 'ermutigen', 'to encourage', 'g'],
+    ['nager', 'schwimmen', 'to swim', 'g'], ['partager', 'teilen', 'to share', 'g'], ['plonger', 'tauchen', 'to dive', 'g'],
+    ['ranger', 'aufräumen', 'to tidy up', 'g']
+  ];
+
+  /** Conjugation of a Découvertes verb: present and imperfect as full lists, future stem, participle. */
+  function frBook(r) {
+    var refl = r[0].indexOf('se ') === 0, inf = refl ? r[0].slice(3) : r[0], st = inf.slice(0, -2), kind = r[3];
+    var strong = st, weakNous = st, fut = inf;
+    if (kind === 'è') { strong = st.replace(/e([^aeiouéè]+)$/, 'è$1'); fut = strong + 'er'; }
+    if (kind === 'é') strong = st.replace(/é([^aeiouéè]+)$/, 'è$1');
+    if (kind === 'll') { strong = st + 'l'; fut = strong + 'er'; }
+    if (kind === 'y') { strong = st.slice(0, -1) + 'i'; fut = inf === 'envoyer' ? 'enverr' : strong + 'er'; }
+    if (kind === 'c') weakNous = st.slice(0, -1) + 'ç';
+    if (kind === 'g') weakNous = st + 'e';
+    var pres = [strong + 'e', strong + 'es', strong + 'e', weakNous + 'ons', st + 'ez', strong + 'ent'];
+    // imperfect: ç / ge before a (je commençais, je mangeais), plain stem before i (nous commencions)
+    var imp = FR_IMP.map(function (e) { return (e[0] === 'a' ? weakNous : st) + e; });
+    var v = { inf: r[0], gloss: r[2], de: r[1], group: 'regular', book: true, refl: refl, aux: refl ? 'être' : 'avoir', pres: pres, impForms: imp, imp: st, fut: fut, pp: st + 'é' };
+    // payer / essayer: "je paye", "je payerai" are correct too, so they never appear as wrong answers
+    if (kind === 'y' && inf !== 'envoyer') v.alts = { present: frRegular(inf).pres, future: FR_FUT.map(function (e) { return inf + e; }) };
+    return v;
+  }
+
   function frVerbs() {
-    var list = [];
+    var list = FR_BOOK.map(frBook); // the book's verbs come first
     FR_REGULAR.forEach(function (r) {
       var f = frRegular(r[0]);
       list.push({ inf: r[0], gloss: r[1], group: 'regular', aux: r[2] === 'ê' ? 'être' : 'avoir', pres: f.pres, imp: f.imp, fut: f.fut, pp: f.pp });
@@ -77,21 +112,37 @@
     return list;
   }
 
+  var FR_REFL = ['me', 'te', 'se', 'nous', 'vous', 'se'];
+  /** Reflexive verbs carry their pronoun: "me lève", "t'es levé". */
+  function frRefl(forms) {
+    return forms.map(function (f, i) { return /^[aeéèêiouh]/.test(f) && i !== 3 && i !== 4 ? FR_REFL[i][0] + "'" + f : FR_REFL[i] + ' ' + f; });
+  }
   function frForms(v, tense) {
-    if (tense === 'present') return v.pres.slice();
-    if (tense === 'imperfect') return FR_IMP.map(function (e) { return v.imp + e; });
-    if (tense === 'future') return FR_FUT.map(function (e) { return v.fut + e; });
+    var f;
+    if (tense === 'present') f = v.pres.slice();
+    else if (tense === 'imperfect') f = v.impForms ? v.impForms.slice() : FR_IMP.map(function (e) { return v.imp + e; });
+    else if (tense === 'future') f = FR_FUT.map(function (e) { return v.fut + e; });
     // passé composé: with être the participle agrees with the subject (masculine here)
-    if (v.aux === 'être') return FR_ETRE.map(function (a, i) { return a + ' ' + v.pp + (i >= 3 ? 's' : ''); });
-    return FR_AVOIR.map(function (a) { return a + ' ' + v.pp; });
+    else if (v.aux === 'être') f = FR_ETRE.map(function (a, i) { return a + ' ' + v.pp + (i >= 3 ? 's' : ''); });
+    else f = FR_AVOIR.map(function (a) { return a + ' ' + v.pp; });
+    return v.refl ? frRefl(f) : f;
+  }
+  function frAlts(v, tense, p) {
+    var a = v.alts && v.alts[tense];
+    return a ? [a[p]] : [];
   }
 
   /** Wrong answers that look plausible: the regular pattern applied to an irregular verb, the wrong auxiliary. */
   function frTraps(v, tense, p) {
-    var r = frRegular(v.inf), out = [];
-    var fake = { inf: v.inf, pres: r.pres, imp: r.imp, fut: r.fut, pp: r.pp, aux: v.aux };
+    var inf = v.refl ? v.inf.slice(3) : v.inf, r = frRegular(inf), out = [];
+    var fake = { inf: inf, pres: r.pres, imp: r.imp, fut: r.fut, pp: r.pp, aux: v.aux, refl: v.refl };
     out.push(frForms(fake, tense)[p]);
-    if (tense === 'perfect') {
+    if (v.book) { // the other spelling mistakes: no accent change, accent change everywhere
+      out.push(frForms({ pres: v.pres.map(function (f, i) { return i === 3 || i === 4 ? f : r.pres[i]; }), refl: v.refl }, 'present')[p]);
+      out.push(frForms({ pres: r.pres.map(function (f, i) { return i === 3 || i === 4 ? v.pres[0].slice(0, -1) + (i === 3 ? 'ons' : 'ez') : f; }), refl: v.refl }, 'present')[p]);
+      if (tense === 'future' && v.fut !== inf) out.push(frForms({ fut: inf, refl: v.refl }, 'future')[p]);
+    }
+    if (tense === 'perfect' && !v.refl) {
       var other = { inf: v.inf, pp: v.pp, aux: v.aux === 'être' ? 'avoir' : 'être' };
       out.push(frForms(other, 'perfect')[p]);
     }
@@ -187,7 +238,7 @@
     fr: {
       persons: FR_PERSONS,
       tenses: [{ id: 'present', label: 'Présent' }, { id: 'perfect', label: 'Passé composé' }, { id: 'imperfect', label: 'Imparfait' }, { id: 'future', label: 'Futur simple' }],
-      verbs: frVerbs(), forms: frForms, traps: frTraps, sentence: frSentence
+      verbs: frVerbs(), forms: frForms, traps: frTraps, alts: frAlts, sentence: frSentence
     },
     en: {
       persons: EN_PERSONS,
@@ -204,7 +255,7 @@
   function items(lang, group, tenses) {
     var L = LANGS[lang], out = [];
     L.verbs.forEach(function (v) {
-      if (group !== 'all' && v.group !== group) return;
+      if (group === 'book' ? !v.book : group !== 'all' && v.group !== group) return;
       tenses.forEach(function (t) {
         L.persons.forEach(function (_, p) { out.push({ lang: lang, verb: v.inf, tense: t, p: p }); });
       });
@@ -226,6 +277,7 @@
   function options(it, rng) {
     var L = LANGS[it.lang], v = find(it.lang, it.verb), right = answer(it), seen = {}, picked = [];
     seen[right] = true;
+    if (L.alts) L.alts(v, it.tense, it.p).forEach(function (f) { seen[f] = true; }); // also correct: never offered as wrong
     function take(list, max) {
       shuffle(list, rng).forEach(function (f) { if (max > 0 && f && !seen[f] && picked.length < OPTIONS - 1) { seen[f] = true; picked.push(f); max--; } });
     }

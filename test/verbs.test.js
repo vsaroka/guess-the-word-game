@@ -43,3 +43,18 @@ test('a round has 10 different questions from the chosen group and tenses', () =
 test('every language in the game has a flag', () => {
   Object.keys(Vocab.LANGUAGES).forEach(l => assert.ok(Flags.svg(l).startsWith('<svg'), l));
 });
+
+test('Découvertes 3 verbs come first and change their spelling correctly', () => {
+  const t = (inf, tense) => Verbs.table('fr', inf, tense).join(', ');
+  assert.strictEqual(Verbs.LANGS.fr.verbs[0].inf, 'chercher');
+  assert.strictEqual(Verbs.items('fr', 'book', ['present']).length, 28 * 6);
+  assert.strictEqual(t('acheter', 'present'), "j'achète, tu achètes, il achète, nous achetons, vous achetez, ils achètent");
+  assert.strictEqual(t('se lever', 'perfect'), 'je me suis levé, tu t\'es levé, il s\'est levé, nous nous sommes levés, vous vous êtes levés, ils se sont levés');
+  assert.strictEqual(t('appeler', 'future').split(', ')[0], "j'appellerai");
+  assert.strictEqual(t('envoyer', 'future').split(', ')[0], "j'enverrai");
+  assert.strictEqual(t('commencer', 'imperfect'), 'je commençais, tu commençais, il commençait, nous commencions, vous commenciez, ils commençaient');
+  assert.strictEqual(t('manger', 'present').split(', ')[3], 'nous mangeons');
+  assert.strictEqual(t('répéter', 'present').split(', ')[5], 'ils répètent');
+  // "je paye" is also right, so it is never offered as a wrong answer
+  for (let i = 0; i < 50; i++) assert.ok(!Verbs.options({ lang: 'fr', verb: 'payer', tense: 'present', p: 0 }).includes('paye'));
+});
