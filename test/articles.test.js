@@ -37,3 +37,12 @@ test('a round has 10 different nouns; common words come from the start of the wo
   assert.strictEqual(new Set(r.map(x => x.word)).size, 10);
   r.forEach(x => assert.ok(x.idx < A.COMMON));
 });
+
+test('the word game shows nouns with their article', () => {
+  assert.deepStrictEqual(A.article('de', 'Hund'), { art: 'der', sep: '\u00a0' });
+  assert.deepStrictEqual(A.article('fr', 'maison'), { art: 'la', sep: '\u00a0' });
+  assert.deepStrictEqual(A.article('fr', 'arbre'), { art: 'l\u2019', sep: '' });
+  assert.strictEqual(A.article('fr', 'hibou').art, 'le');
+  assert.strictEqual(A.article('de', 'gehen'), null);
+  assert.strictEqual(A.article('en', 'dog'), null);
+});

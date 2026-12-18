@@ -182,3 +182,22 @@ svg.flag { width: 1.5em; height: 1em; flex: none; border-radius: 3px; box-shadow
 #aq-options.two { grid-template-columns: 1fr 1fr; }
 #aq-options button { justify-content: center; font-size: 24px; font-weight: 600; }
 #aq-next { width: 100%; margin-top: 12px; min-height: 52px; font-size: 18px; }
+
+/* ---------- word tiles in the style of Duolingo: thick bottom edge, nouns with their article ---------- */
+:root { --tile-line: #e5e5e5; --sel-bg: #ddf4ff; --sel-line: #84d8ff; --sel-text: #1899d6;
+  --ok-bg: #d7ffb8; --ok-line: #a5ed6e; --ok-text: #58a700; --bad-bg: #ffdfe0; --bad-line: #ffb2b2; --bad-text: #ea2b2b; }
+@media (prefers-color-scheme: dark) {
+  :root { --tile-line: #37464f; --sel-bg: #1c3a4d; --sel-line: #3f85a7; --sel-text: #49c0f8;
+    --ok-bg: #1f3a14; --ok-line: #4a8a24; --ok-text: #79d634; --bad-bg: #44191b; --bad-line: #a23a3d; --bad-text: #ff6b6b; }
+}
+li button, .quiz-options button { border: 2px solid var(--tile-line); border-bottom-width: 4px; border-radius: 16px; font-weight: 700;
+  transition: background .12s, border-color .12s, color .12s; }
+li button:not(:disabled):active, .quiz-options button:not(:disabled):active { border-bottom-width: 2px; padding-top: 2px; }
+li button.sel { background: var(--sel-bg); border-color: var(--sel-line); color: var(--sel-text); box-shadow: none; }
+li button.done, .quiz-options button.done { background: var(--ok-bg); border-color: var(--ok-line); color: var(--ok-text); opacity: 1; }
+li button.bad, .quiz-options button.bad { background: var(--bad-bg); border-color: var(--bad-line); color: var(--bad-text); opacity: .8; }
+li button.wrong { border-color: var(--bad-line); color: var(--bad-text); }
+li button.forfeit { border: 2px solid var(--bad-text); border-bottom-width: 4px; }
+.wt .art { font-weight: 500; opacity: .7; }
+.quiz-word { font-weight: 700; border: 2px solid var(--tile-line); border-bottom-width: 4px; border-radius: 16px; }
+button.stack .wt .art { display: block; font-size: .72em; line-height: 1.1; }
