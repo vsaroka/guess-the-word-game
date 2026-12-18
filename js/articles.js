@@ -131,6 +131,14 @@
     return ARTICLES[lang][g] + ' ' + w;
   }
 
+  /** The article shown in front of a noun in the word game: { art, sep } ("der" + space, "l'" + nothing), or null. */
+  function article(lang, w) {
+    var g = GENDER[lang] && GENDER[lang][w];
+    if (!g) return null;
+    if (lang === 'fr' && elides(w)) return { art: 'l\u2019', sep: '' };
+    return { art: ARTICLES[lang][g], sep: '\u00a0' };
+  }
+
   var DAYS = 'Montag Dienstag Mittwoch Donnerstag Freitag Samstag Sonntag Januar Februar März April Mai Juni Juli August September Oktober November Dezember Frühling Sommer Herbst Winter Norden Süden Osten Westen'.split(' ');
   // rules of thumb: [language, test, gender, English, German]; a hint is shown only when it fits the noun's gender
   var HINTS = [
@@ -183,6 +191,6 @@
 
   return {
     LANGS: ['de', 'fr'], GENDER: GENDER, COMMON: COMMON,
-    nouns: nouns, choices: choices, answer: answer, withArticle: withArticle, hint: hint, round: round, elides: elides
+    nouns: nouns, choices: choices, answer: answer, withArticle: withArticle, article: article, hint: hint, round: round, elides: elides
   };
 });

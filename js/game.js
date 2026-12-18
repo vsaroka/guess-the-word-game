@@ -1,5 +1,5 @@
 (function () {
-  var V = window.Vocab, L = window.Levels, P = window.Pictos, S = window.Speech, F = window.Flags;
+  var V = window.Vocab, L = window.Levels, P = window.Pictos, S = window.Speech, F = window.Flags, AR = window.Articles;
   var $ = function (id) { return document.getElementById(id); };
   var STORE = 'guess-the-word-v1';
   var PAIR_FLASH_MS = 500; // a matched pair stays visible (green) this long before it is replaced
@@ -129,6 +129,10 @@
   }
 
   function word(idx, lang) { return V.ENTRIES[idx][lang]; }
+  /** The article of a noun in German or French (der, die, das, le, la, l'), or null when off or not a noun. */
+  function art(idx, lang) { return save.showArticles !== false && AR && AR.article ? AR.article(lang, word(idx, lang)) : null; }
+  /** A word as shown on screen and read aloud: nouns with their article ("der Hund", "l'arbre"). */
+  function shown(idx, lang) { var a = art(idx, lang); return (a ? a.art + a.sep : '') + word(idx, lang); }
 
   /** Sets a button's label: the word, with its pictogram in front when the word is in the learned language. */
   function setLabel(b, idx, lang) {
@@ -138,10 +142,16 @@
     var pic = save.picto !== false && target ? P.forWord(id(idx)) : '';
     if (pic) { var i = document.createElement('span'); i.className = 'picto'; i.setAttribute('aria-hidden', 'true'); if (pic.indexOf('<svg') === 0) i.innerHTML = pic; else i.textContent = pic; b.appendChild(i); }
     var t = document.createElement('span'); t.className = 'w';
-    var wt = document.createElement('span'); wt.className = 'wt'; wt.textContent = w; t.appendChild(wt);
+    var wt = document.createElement('span'); wt.className = 'wt';
+    // nouns come with their article, like in Duolingo: "der Hund", "la maison" (the article stays on the noun's line)
+    var a = art(idx, lang);
+    if (a) { var ar = document.createElement('span'); ar.className = 'art'; ar.textContent = a.art + a.sep; wt.appendChild(ar); }
+    wt.appendChild(document.createTextNode(w)); t.appendChild(wt);
+    var multi = /\s/.test(w.trim()); // several words; an article does not make a phrase
+    if (multi) b.dataset.multi = '1'; else delete b.dataset.multi;
     // phrases (several words, or a picture made of two emoji) may lose their picture when the text needs the room
-    if (pic && (/\s/.test(w.trim()) || glyphs(pic) > 1)) b.dataset.phrase = '1'; else delete b.dataset.phrase;
-    b.style.fontSize = '';
+    if (pic && (multi || glyphs(pic) > 1)) b.dataset.phrase = '1'; else delete b.dataset.phrase;
+    b.style.fontSize = ''; b.classList.remove('stack');
     // how to read it, for words in Cyrillic or Greek letters
     var pron = target && save.pron !== false ? S.translit(w, lang) : '';
     if (pron) { var sm = document.createElement('small'); sm.className = 'pron'; sm.textContent = pron; t.appendChild(sm); }
@@ -150,7 +160,8 @@
     if (target && S.canSpeak(lang)) {
       var say = document.createElement('span');
       say.className = 'say'; say.setAttribute('role', 'button'); say.setAttribute('aria-label', 'Listen'); say.textContent = '🔊';
-      say.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); S.speak(w, lang); });
+      var spoken = shown(idx, lang).replace(/\u00a0/g, ' ').replace(/\u2019/g, "'");
+      say.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); S.speak(spoken, lang); });
       b.appendChild(say);
     }
   }
@@ -172,9 +183,20 @@
     var wt = b.querySelector('.wt'); if (!wt || !b.isConnected) return;
     var pic = b.querySelector('.picto');
     if (pic && b.dataset.phrase && lines(wt) > 1) pic.remove();
-    var max = /\s/.test(wt.textContent.trim()) ? 2 : 1;
-    var size = parseFloat(getComputedStyle(b).fontSize);
-    while (size > 14 && (lines(wt) > max || b.scrollHeight > b.clientHeight + 1)) { size -= 1; b.style.fontSize = size + 'px'; }
+    var max = b.dataset.multi ? 2 : 1;
+    var start = parseFloat(getComputedStyle(b).fontSize), size = start;
+    function shrink(floor) { while (size > floor && (lines(wt) > max || b.scrollHeight > b.clientHeight + 1)) { size -= 1; b.style.fontSize = size + 'px'; } }
+    // a long noun: rather than shrink it a lot, its article goes on a small line above it
+    var art = wt.querySelector('.art');
+    if (art && !b.dataset.multi) {
+      shrink(17);
+      if (lines(wt) <= max) return;
+      b.classList.add('stack'); max = 2; size = start; b.style.fontSize = '';
+    }
+    shrink(14);
+    // still broken inside the word: the picture makes room
+    pic = b.querySelector('.picto');
+    if (art && pic && lines(wt) > max) { pic.remove(); size = start; b.style.fontSize = ''; shrink(14); }
   }
   function fitAll() { Array.prototype.forEach.call(document.querySelectorAll('button[data-lang]'), fitLabel); }
   /** Voices often load after the first words are on screen: add the speakers then. */
@@ -247,7 +269,7 @@
     var idx = g.left[g.qi], box = $('quiz-options');
     $('quiz-count').textContent = 'Word ' + (g.qi + 1) + ' / ' + g.left.length;
     $('quiz-prompt').textContent = 'Choose the translation (' + V.LANGUAGES[save.target] + ')';
-    $('quiz-word').textContent = word(idx, save.native);
+    $('quiz-word').textContent = shown(idx, save.native);
     box.innerHTML = '';
     g.options[g.qi].forEach(function (o) {
       var b = document.createElement('button');
@@ -614,7 +636,7 @@
     }
     hard.forEach(function (k) {
       var idx = byId[k], tr = document.createElement('tr');
-      [word(idx, save.native), word(idx, save.target), s.words[k].miss + ' miss' + (s.words[k].miss > 1 ? 'es' : '')]
+      [shown(idx, save.native), shown(idx, save.target), s.words[k].miss + ' miss' + (s.words[k].miss > 1 ? 'es' : '')]
         .forEach(function (txt) { var td = document.createElement('td'); td.textContent = txt; tr.appendChild(td); });
       tb.appendChild(tr);
     });
@@ -645,6 +667,8 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setDrawer(false); closePicker(); } });
     $('chk-picto').checked = save.picto !== false;
     $('chk-picto').onchange = function () { save.picto = $('chk-picto').checked; persist(); };
+    $('chk-art').checked = save.showArticles !== false;
+    $('chk-art').onchange = function () { save.showArticles = $('chk-art').checked; persist(); };
     $('chk-pron').checked = save.pron !== false;
     $('chk-pron').onchange = function () { save.pron = $('chk-pron').checked; persist(); };
     $('btn-start').onclick = function () { startLevel(unlocked()); };

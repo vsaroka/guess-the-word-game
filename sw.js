@@ -1,5 +1,5 @@
 /* Offline cache. Bump CACHE when any cached file changes. */
-var CACHE = 'guess-the-word-v35';
+var CACHE = 'guess-the-word-v36';
 var FILES = [
   './', './index.html', './manifest.webmanifest',
   './css/style.css',

@@ -35,6 +35,7 @@
         <div class="lang-field"><span>I want to learn</span><button id="pick-target" class="lang-btn"></button></div>
       </div>
       <label class="check"><input type="checkbox" id="chk-picto"> Show pictograms next to the words I learn</label>
+      <label class="check"><input type="checkbox" id="chk-art"> Show nouns with their article (der Hund, la maison)</label>
       <label class="check"><input type="checkbox" id="chk-pron"> Show how to read Cyrillic and Greek words</label>
       <p id="progress-info" class="sub"></p>
       <div class="row">
@@ -230,11 +231,11 @@
   <script src="js/levels.js"></script>
   <script src="js/flags.js"></script>
   <script src="js/verbs.js"></script>
+  <script src="js/articles.js"></script>
   <script src="js/game.js"></script>
   <script src="js/verbgame.js"></script>
   <script src="js/grammar.js"></script>
   <script src="js/grammargame.js"></script>
-  <script src="js/articles.js"></script>
   <script src="js/articlegame.js"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
