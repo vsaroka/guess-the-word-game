@@ -224,3 +224,30 @@ button.stack .wt .art { display: block; font-size: .72em; line-height: 1.1; }
 .settings-item.danger strong { color: var(--bad); }
 .settings-item:disabled { opacity: .5; }
 #settings-pair svg.flag { margin: 0 2px; }
+/* ---------- learning path (pathgame.js): sections of 5 round stages winding down the screen ---------- */
+.path-top { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; }
+.path-top .lang-btn { min-width: 0; flex: 1; max-width: 220px; }
+.path-info { text-align: center; margin: 8px 0 4px; }
+.path-list.off { opacity: .4; pointer-events: none; }
+.psec { margin: 18px 0 8px; scroll-margin-top: 8px; }
+.phead { display: flex; align-items: center; gap: 12px; background: var(--c); color: #fff; border-radius: 16px; padding: 12px 16px; border-bottom: 4px solid rgba(0, 0, 0, .2); }
+.ph-icon { font-size: 30px; line-height: 1; }
+.ph-text { flex: 1; min-width: 0; }
+.ph-text small { display: block; font-size: 13px; opacity: .9; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.ph-text strong { display: block; font-size: 20px; }
+.ph-count { font-weight: 700; font-size: 16px; background: rgba(255, 255, 255, .25); border-radius: 999px; padding: 4px 10px; }
+.ppath { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 22px 0 10px; }
+.pnode.current { margin-top: 38px; }
+.pnode { position: relative; width: 72px; height: 66px; min-height: 0; padding: 0; border-radius: 50%; border: none; background: var(--c); color: #fff; font-size: 28px; font-weight: 700;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, .22); display: flex; align-items: center; justify-content: center; }
+.pnode:active { box-shadow: 0 2px 0 rgba(0, 0, 0, .22); translate: 0 4px; }
+.pnode.locked { background: var(--line); color: var(--muted); font-size: 22px; box-shadow: 0 6px 0 rgba(0, 0, 0, .12); }
+.pnode.done { background: #ffc800; box-shadow: 0 6px 0 #e0a800; }
+.pnode.test { width: 80px; height: 72px; }
+.pnode.current { outline: 5px solid var(--c); outline-offset: 5px; outline-color: color-mix(in srgb, var(--c) 35%, transparent); }
+.pn-tip { position: absolute; bottom: calc(100% + 14px); left: 50%; translate: -50% 0; background: var(--card); color: var(--c); border: 2px solid var(--line); border-radius: 12px;
+  padding: 4px 12px; font-size: 15px; text-transform: uppercase; white-space: nowrap; animation: bob 1.4s ease-in-out infinite; }
+.pn-tip::after { content: ''; position: absolute; top: 100%; left: 50%; translate: -50% 0; border: 7px solid transparent; border-top-color: var(--line); }
+@keyframes bob { 50% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .pn-tip { animation: none; } }
+.ov-list { max-height: 45vh; overflow: auto; }

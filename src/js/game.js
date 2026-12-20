@@ -95,7 +95,7 @@
     setLangButton($('pick-native'), save.native); setLangButton($('pick-target'), save.target);
     refreshStart(); show('screen-start');
   } };
-  var TITLES = { words: 'Word training', verbs: 'Verb training', grammar: 'Grammar training', articles: 'Article trainer' };
+  var TITLES = { path: 'Learning path', words: 'Word training', verbs: 'Verb training', grammar: 'Grammar training', articles: 'Article trainer' };
   function setDrawer(open) {
     $('drawer').classList.toggle('open', open);
     $('drawer').setAttribute('aria-hidden', open ? 'false' : 'true');
@@ -163,7 +163,7 @@
   }
 
   function show(screen) {
-    ['screen-start', 'screen-game', 'screen-stats', 'screen-settings', 'screen-verbs', 'screen-verb-game', 'screen-grammar', 'screen-grammar-game', 'screen-articles', 'screen-article-game'].forEach(function (s) { $(s).classList.toggle('hidden', s !== screen); });
+    ['screen-start', 'screen-path', 'screen-game', 'screen-stats', 'screen-settings', 'screen-verbs', 'screen-verb-game', 'screen-grammar', 'screen-grammar-game', 'screen-articles', 'screen-article-game'].forEach(function (s) { $(s).classList.toggle('hidden', s !== screen); });
     document.body.classList.toggle('playing', screen === 'screen-game'); // game screen never scrolls
     document.body.classList.toggle('in-game', screen === 'screen-game' || screen === 'screen-verb-game' || screen === 'screen-grammar-game' || screen === 'screen-article-game'); // no top bar while playing
   }
@@ -288,6 +288,11 @@
       // repeat level: words with mistakes first, then the newest learned words
       pick = L.repeatRound(weakIdx(), newestIdx(24));
       if (!pick.pairs.length) { startLevel(unlocked()); return; }
+    } else if (mode === 'topic') {
+      // a stage of the learning path: words of one topic (pathgame.js)
+      var T = window.Topics, t = T.byId[run.topic], weakIds = weakIdx().map(id);
+      var ws = T.stageWords(t, run.stage, null, weakIds).map(function (k) { return byId[k]; }).filter(function (i) { return i != null; });
+      pick = { params: T.params(ws.length), pairs: ws, distractors: [] };
     } else if (sameWords) {
       // repeating a level: the same words as last time, to beat the old time and score
       pick = { params: L.params(level), pairs: L.shuffle(sameWords), distractors: [] };
@@ -297,7 +302,7 @@
     var p = pick.params;
     g = { mode: mode, level: level, p: p, left: pick.pairs, queue: pick.pairs.slice(), matched: {}, missed: {}, gained: 0, fresh: 0, fixed: 0, wrong: {},
           strikes: {}, forfeits: 0, sel: null, selR: null, timeLeft: p.time, over: false, options: pick.options, qi: 0, busy: false, same: sameWords,
-          run: run || null, total: p.time + (run ? run.carry : 0) };
+          run: mode === 'topic' ? null : run || null, stage: mode === 'topic' ? run : null, total: p.time + (run && run.carry ? run.carry : 0) };
     g.timeLeft = g.total;
     $('title-native').innerHTML = langHtml(save.native);
     $('title-target').innerHTML = langHtml(save.target);
@@ -445,7 +450,7 @@
       [leftBtn, rightBtn].forEach(function (b) { b.classList.remove('sel'); b.classList.add('done'); b.disabled = true; });
       s.matches++; if (recordOk(idx)) g.fresh++;
       g.sel = null; g.selR = null;
-      if (g.mode === 'level') g.gained += 10;
+      if (g.mode === 'level' || g.mode === 'topic') g.gained += 10;
       if (g.mode === 'repeat' && !g.missed[idx] && failedMap()[id(idx)]) { removeFailed(idx); g.fixed++; } // right at the first try: one mistake paid off
       persist(); hud();
       if (Object.keys(g.matched).length === g.left.length) { win(); return; }
@@ -488,7 +493,7 @@
     });
     g.sel = null; g.selR = null;
     refreshBad(); hud();
-    if (g.forfeits >= MAX_FORFEITS) { lose('Too many mistakes', MAX_FORFEITS + ' words given away ' + (g.mode === 'repeat' ? 'in the repeat level.' : 'on level ' + g.level + '.')); return; }
+    if (g.forfeits >= MAX_FORFEITS) { lose('Too many mistakes', MAX_FORFEITS + ' words given away ' + (g.mode === 'repeat' ? 'in the repeat level.' : g.mode === 'topic' ? 'in this stage.' : 'on level ' + g.level + '.')); return; }
     if (Object.keys(g.matched).length === g.left.length) win();
   }
 
@@ -507,7 +512,7 @@
   });
 
   function hud() {
-    $('hud-label').textContent = g.mode === 'practice' ? 'Practice' : g.mode === 'review' ? 'Review' : g.mode === 'repeat' ? 'Repeat level' + (g.forfeits ? ' · ✖' + g.forfeits + '/' + MAX_FORFEITS : '') : 'Level ' + g.level + ' / ' + L.MAX_LEVEL + (g.run ? ' · Marathon' : '') + (g.forfeits ? ' · ✖' + g.forfeits + '/' + MAX_FORFEITS : '');
+    $('hud-label').textContent = g.mode === 'topic' ? stageLabel(g.stage) + (g.forfeits ? ' · ✖' + g.forfeits + '/' + MAX_FORFEITS : '') : g.mode === 'practice' ? 'Practice' : g.mode === 'review' ? 'Review' : g.mode === 'repeat' ? 'Repeat level' + (g.forfeits ? ' · ✖' + g.forfeits + '/' + MAX_FORFEITS : '') : 'Level ' + g.level + ' / ' + L.MAX_LEVEL + (g.run ? ' · Marathon' : '') + (g.forfeits ? ' · ✖' + g.forfeits + '/' + MAX_FORFEITS : '');
     $('hud-score').textContent = save.score + g.gained;
     $('hud-time').textContent = Math.ceil(g.timeLeft);
     var f = $('bar-fill'); f.style.width = (100 * Math.min(1, g.timeLeft / g.total)) + '%';
@@ -533,6 +538,7 @@
         open ? [{ label: 'Practice failed words (' + open + ')', fn: function () { startRound('practice'); } }] : []);
       return;
     }
+    if (g.mode === 'topic') { winStage(); return; }
     if (g.mode === 'practice') {
       s.practice++; persist();
       var left = failedIdx().length;
@@ -572,6 +578,34 @@
       [{ label: 'Review newest words', fn: function () { startRound('review'); } },
        { label: 'Repeat this level', fn: repeatLast }]);
   }
+  /* ---------- learning path: topics with 5 stages each (topics.js, pathgame.js) ---------- */
+
+  /** Stages cleared per topic for the current language pair: { topicId: 0..5 }. */
+  function pathDone() { var p = save.path || (save.path = {}); return p[key()] || (p[key()] = {}); }
+  function stageLabel(st) {
+    var T = window.Topics, t = T.byId[st.topic];
+    return t.icon + ' ' + T.name(t, save.native) + ' · ' + (st.stage >= T.STAGES ? 'Test' : st.stage + '/' + (T.STAGES - 1));
+  }
+  function startStage(topic, stage) { startRound('topic', 0, null, { topic: topic, stage: stage }); }
+  function winStage() {
+    var T = window.Topics, st = g.stage, t = T.byId[st.topic], done = pathDone();
+    var gained = L.score({ pairs: g.p.pairs - g.forfeits }, g.timeLeft);
+    save.score += gained;
+    var first = (done[st.topic] || 0) < st.stage;
+    if (first) done[st.topic] = st.stage;
+    persist();
+    var finished = st.stage >= T.STAGES, line = '+' + gained + ' points · ' + Math.ceil(g.timeLeft) + 's left' + wordsLine();
+    if (finished) {
+      overlay(t.icon + ' ' + T.name(t, save.native) + ' complete!', line + '. You know all ' + t.words.length + ' words of this topic.',
+        'Back to the path', toPath, [{ label: 'Take the test again', fn: function () { startStage(st.topic, st.stage); } }]);
+      return;
+    }
+    var next = st.stage + 1;
+    overlay(stageLabel(st) + ' cleared', line,
+      next >= T.STAGES ? 'Start the test' : 'Stage ' + next, function () { startStage(st.topic, next); });
+  }
+  function toPath() { stopTimer(); hideOverlay(); setMode('path'); }
+
   /** Plays the last cleared level again with the same words, to improve time and score. */
   function repeatLast() {
     var last = save.last[key()];
@@ -596,6 +630,8 @@
     }
     persist();
     if (g.run && g.run.streak) text = (text || 'Level ' + g.level + ' not solved.') + ' Marathon ended after ' + g.run.streak + ' level' + (g.run.streak === 1 ? '' : 's') + '.';
+    var stage = g.stage;
+    if (stage) { overlay(title || 'Time is up', text || stageLabel(stage) + ' not finished.', 'Retry', function () { startStage(stage.topic, stage.stage); }); return; }
     var retry = g.mode !== 'level' ? function () { startRound(g.mode); } : function () { startRound('level', g.level, g.same); };
     overlay(title || 'Time is up', text || (g.mode !== 'level' ? 'Round not finished.' : 'Level ' + g.level + ' not solved.'), 'Retry', retry);
   }
@@ -759,7 +795,9 @@
     save: function () { return save; }, persist: persist, show: show, overlay: overlay, hideOverlay: hideOverlay, toMenu: toMenu,
     openPicker: openPicker, setLangButton: setLangButton, langHtml: langHtml, flag: flag,
     addMode: function (mode, home) { homes[mode] = home; },
-    setLabel: setLabel, fitLabel: fitLabel // used by the layout check script
+    setLabel: setLabel, fitLabel: fitLabel, // used by the layout check script
+    startStage: startStage, pathDone: pathDone, isGuessed: function (k) { return byId[k] != null && isGuessed(byId[k]); },
+    word: function (k, lang) { return byId[k] != null ? shown(byId[k], lang) : k; }, picto: function (k) { return P.forWord(k); }
   };
   // starts once every script has loaded, so the verb trainer is registered
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
