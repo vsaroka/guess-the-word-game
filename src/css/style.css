@@ -6,6 +6,7 @@
   :root { --bg: #14161f; --card: #1e2130; --text: #e8eaf4; --muted: #9aa0ba; --line: #2f3348; }
 }
 * { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* no automatic text enlarging on phones: the word boxes are sized for the real font */
 body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
 main { max-width: 820px; margin: 0 auto; padding: 16px; }
 .hidden { display: none !important; }
