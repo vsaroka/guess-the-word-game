@@ -181,6 +181,7 @@
    */
   function fitLabel(b) {
     var wt = b.querySelector('.wt'); if (!wt || !b.isConnected) return;
+    b.style.height = ''; delete b.dataset.need;
     var pic = b.querySelector('.picto');
     if (pic && b.dataset.phrase && lines(wt) > 1) pic.remove();
     var max = b.dataset.multi ? 2 : 1;
@@ -197,13 +198,29 @@
     // still broken inside the word: the picture makes room
     pic = b.querySelector('.picto');
     if (art && pic && lines(wt) > max) { pic.remove(); size = start; b.style.fontSize = ''; shrink(14); }
+    needRoom(b);
   }
-  function fitAll() { Array.prototype.forEach.call(document.querySelectorAll('button[data-lang]'), fitLabel); }
+  /** Notes how tall a word box must be to show all of its text, when the text does not fit even at the smallest size. */
+  function needRoom(b) {
+    var h = b.offsetHeight; if (!h) return;
+    b.style.height = 'auto';
+    var need = b.offsetHeight + 10; // a little air above and below the text
+    b.style.height = '';
+    if (need > h + 1) b.dataset.need = need;
+  }
+  /** Every word box on the guess screen gets the height of the tallest one, so the rows stay even and no text is cut off. */
+  function evenRows() {
+    var bs = document.querySelectorAll('#panels li button'), max = 0;
+    Array.prototype.forEach.call(bs, function (b) { if (b.dataset.need) max = Math.max(max, +b.dataset.need); });
+    Array.prototype.forEach.call(bs, function (b) { b.style.height = max ? max + 'px' : ''; });
+  }
+  function fitAll() { Array.prototype.forEach.call(document.querySelectorAll('button[data-lang]'), fitLabel); evenRows(); }
   /** Voices often load after the first words are on screen: add the speakers then. */
   S.onVoices(function () {
     Array.prototype.forEach.call(document.querySelectorAll('button[data-lang]'), function (b) {
       if (!b.querySelector('.say') && b.dataset.lang === save.target && S.canSpeak(b.dataset.lang)) { setLabel(b, +b.dataset.w, b.dataset.lang); fitLabel(b); }
     });
+    evenRows();
   });
   // a turned or resized screen: lay the words out again
   var refitTimer;
@@ -338,6 +355,7 @@
       li.appendChild(makeButton(idx, lang, side)); ul.appendChild(li);
     });
     Array.prototype.forEach.call(ul.querySelectorAll('button'), fitLabel);
+    evenRows();
   }
   function makeButton(idx, lang, side) {
     var b = document.createElement('button');
@@ -406,6 +424,7 @@
         var target = slots[Math.floor(Math.random() * slots.length)];
         if (target !== rightSlot) rightSlot.replaceChildren(target.firstChild);
         target.replaceChildren(freshRight);
+        fitLabel(leftSlot.firstChild); fitLabel(freshRight); evenRows();
         refreshBad();
       }, PAIR_FLASH_MS);
     } else {
@@ -694,7 +713,8 @@
   window.App = {
     save: function () { return save; }, persist: persist, show: show, overlay: overlay, hideOverlay: hideOverlay, toMenu: toMenu,
     openPicker: openPicker, setLangButton: setLangButton, langHtml: langHtml, flag: flag,
-    addMode: function (mode, home) { homes[mode] = home; }
+    addMode: function (mode, home) { homes[mode] = home; },
+    setLabel: setLabel, fitLabel: fitLabel // used by the layout check script
   };
   // starts once every script has loaded, so the verb trainer is registered
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
