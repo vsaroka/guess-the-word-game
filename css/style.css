@@ -202,3 +202,25 @@ li button.forfeit { border: 2px solid var(--bad-text); border-bottom-width: 4px;
 .wt .art { font-weight: 500; opacity: .7; }
 .quiz-word { font-weight: 700; border: 2px solid var(--tile-line); border-bottom-width: 4px; border-radius: 16px; }
 button.stack .wt .art { display: block; font-size: .72em; line-height: 1.1; }
+
+/* ---------- main screen pictures (0.34.0) ---------- */
+.hero { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0 6px; }
+.hero:empty { display: none; }
+.hero-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 0; padding: 10px 4px 8px;
+  border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 16px; background: var(--card); }
+.hero-card:active { border-bottom-width: 2px; padding-top: 12px; }
+.hero-pic { font-size: 40px; line-height: 1.1; }
+.hero-word { font-size: 14px; font-weight: 600; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#screen-start .row > button { display: inline-flex; align-items: center; gap: 8px; }
+#screen-start .bi { font-size: 1.1em; line-height: 1; }
+#screen-start button:disabled .bi { filter: grayscale(1); opacity: .6; }
+
+/* ---------- settings page ---------- */
+.drawer-sep { border: 0; border-top: 1px solid var(--line); margin: 4px 8px; width: calc(100% - 16px); }
+.settings-list { display: flex; flex-direction: column; gap: 10px; margin: 16px 0 4px; }
+.settings-item { display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; padding: 12px 14px; border-radius: 14px; }
+.settings-item strong { display: block; font-size: 17px; }
+.settings-item small { display: block; font-size: 13px; color: var(--muted); }
+.settings-item.danger strong { color: var(--bad); }
+.settings-item:disabled { opacity: .5; }
+#settings-pair svg.flag { margin: 0 2px; }

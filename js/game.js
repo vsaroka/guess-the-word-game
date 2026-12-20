@@ -114,16 +114,56 @@
   function refreshStart() {
     var n = failedIdx().length;
     $('progress-info').innerHTML = 'Next level: ' + unlocked() + ' · ' + flag(save.native) + ' → ' + flag(save.target);
-    $('btn-practice').textContent = 'Practice failed words (' + n + ')';
+    label($('btn-practice'), 'Practice failed words (' + n + ')');
     $('btn-practice').disabled = n === 0 || save.native === save.target;
     var same = save.native === save.target, last = save.last[key()];
     $('btn-review').disabled = same || newestIdx(REVIEW_WORDS).length === 0;
-    $('btn-repeat').textContent = 'Repeat level ' + (last ? last.level : Math.max(1, unlocked() - 1));
+    label($('btn-repeat'), 'Repeat level ' + (last ? last.level : Math.max(1, unlocked() - 1)));
+    showHero();
     $('btn-repeat').disabled = same || (!last && unlocked() <= 1);
   }
 
+  /** Changes a main-screen button's text and keeps its picture. */
+  function label(b, text) { var l = b.querySelector('.bl'); if (l) l.textContent = text; else b.textContent = text; }
+
+  /** A row of picture cards on the main screen: words with a picture from the part of the vocabulary the player is at. */
+  var HERO_N = 4;
+  function showHero() {
+    var box = $('hero'); if (!box) return;
+    box.innerHTML = '';
+    if (save.native === save.target) return;
+    var upto = Math.min(V.ENTRIES.length, 40 + unlocked() * 3), pool = [];
+    for (var i = 0; i < upto; i++) {
+      var p = P.forWord(id(i));
+      if (p && p.indexOf('<svg') !== 0 && word(i, save.target) && word(i, save.target).indexOf(' ') < 0) pool.push(i);
+    }
+    L.shuffle(pool).slice(0, HERO_N).forEach(function (idx) {
+      var c = document.createElement('button'), w = shown(idx, save.target);
+      c.className = 'hero-card'; c.type = 'button';
+      c.setAttribute('aria-label', w + ' – ' + word(idx, save.native));
+      var pic = document.createElement('span'); pic.className = 'hero-pic'; pic.setAttribute('aria-hidden', 'true'); pic.textContent = P.forWord(id(idx));
+      var t = document.createElement('span'); t.className = 'hero-word'; t.textContent = w;
+      c.appendChild(pic); c.appendChild(t);
+      c.title = word(idx, save.native);
+      if (S.canSpeak(save.target)) c.onclick = function () { S.speak(w, save.target); };
+      box.appendChild(c);
+    });
+  }
+
+  /** The settings page, opened from the side menu: statistics and progress reset for word training. */
+  function showSettings() {
+    setDrawer(false);
+    $('topbar-title').textContent = 'Settings';
+    Array.prototype.forEach.call(document.querySelectorAll('.drawer-item'), function (b) { b.classList.toggle('sel', b.dataset.screen === 'settings'); });
+    $('settings-pair').innerHTML = flag(save.native) + ' → ' + flag(save.target) + ' · next level ' + unlocked();
+    $('settings-note').textContent = '';
+    var same = save.native === save.target;
+    $('btn-stats').disabled = same; $('btn-reset').disabled = same;
+    show('screen-settings');
+  }
+
   function show(screen) {
-    ['screen-start', 'screen-game', 'screen-stats', 'screen-verbs', 'screen-verb-game', 'screen-grammar', 'screen-grammar-game', 'screen-articles', 'screen-article-game'].forEach(function (s) { $(s).classList.toggle('hidden', s !== screen); });
+    ['screen-start', 'screen-game', 'screen-stats', 'screen-settings', 'screen-verbs', 'screen-verb-game', 'screen-grammar', 'screen-grammar-game', 'screen-articles', 'screen-article-game'].forEach(function (s) { $(s).classList.toggle('hidden', s !== screen); });
     document.body.classList.toggle('playing', screen === 'screen-game'); // game screen never scrolls
     document.body.classList.toggle('in-game', screen === 'screen-game' || screen === 'screen-verb-game' || screen === 'screen-grammar-game' || screen === 'screen-article-game'); // no top bar while playing
   }
@@ -671,7 +711,7 @@
     function changed() {
       setLangButton($('pick-native'), save.native); setLangButton($('pick-target'), save.target);
       var same = save.native === save.target;
-      $('btn-start').disabled = same; $('btn-marathon').disabled = same; $('btn-stats').disabled = same;
+      $('btn-start').disabled = same; $('btn-marathon').disabled = same; 
       persist(); refreshStart();
     }
     // the same language can never be chosen on both sides: it is greyed out in the other list
@@ -682,7 +722,7 @@
     $('picker').addEventListener('click', function (e) { if (e.target === $('picker')) closePicker(); });
     $('btn-menu').onclick = function () { setDrawer(!$('drawer').classList.contains('open')); };
     $('scrim').onclick = function () { setDrawer(false); };
-    Array.prototype.forEach.call(document.querySelectorAll('.drawer-item'), function (b) { b.onclick = function () { setMode(b.dataset.mode); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('.drawer-item'), function (b) { b.onclick = function () { if (b.dataset.screen === 'settings') showSettings(); else setMode(b.dataset.mode); }; });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setDrawer(false); closePicker(); } });
     $('chk-picto').checked = save.picto !== false;
     $('chk-picto').onchange = function () { save.picto = $('chk-picto').checked; persist(); };
@@ -696,12 +736,17 @@
     $('btn-review').onclick = function () { startRound('review'); };
     $('btn-repeat').onclick = repeatLast;
     $('btn-stats').onclick = showStats;
-    $('btn-stats-back').onclick = toMenu;
+    $('btn-stats-back').onclick = showSettings;
+    $('btn-settings-back').onclick = toMenu;
     $('btn-stats-reset').onclick = function () {
       if (!confirm('Delete statistics and the failed-words list for this language pair?')) return;
       delete save.stats[key()]; delete save.failed[key()]; persist(); showStats();
     };
-    $('btn-reset').onclick = function () { delete save.best[key()]; delete save.last[key()]; persist(); refreshStart(); };
+    $('btn-reset').onclick = function () {
+      if (!confirm('Reset your level progress for this language pair? Statistics are kept.')) return;
+      delete save.best[key()]; delete save.last[key()]; persist(); refreshStart(); showSettings();
+      $('settings-note').textContent = 'Progress reset. You start again at level 1.';
+    };
     $('btn-quit').onclick = toMenu;
     $('ov-secondary').onclick = toMenu;
     var v = window.APP_VERSION;
