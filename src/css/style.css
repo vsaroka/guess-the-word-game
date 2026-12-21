@@ -28,9 +28,9 @@ button.small { padding: 4px 10px; }
 #bar-fill.blink { animation: blink .5s steps(2, jump-none) infinite; }
 @keyframes blink { 0% { opacity: 1; } 100% { opacity: .15; } }
 @media (prefers-reduced-motion: reduce) { #bar-fill.blink { animation: none; } }
-.panels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+.panels { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 16px; }
 .panel h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 8px; }
-ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
 /* every word box has the same fixed height; long words shrink to fit (game.js fitLabel) */
 li button { width: 100%; text-align: left; font-size: 22px; height: 76px; min-height: 0; padding: 0 16px; border-radius: 16px; line-height: 1.2; overflow: hidden; }
 li button.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
@@ -56,8 +56,8 @@ body { -webkit-tap-highlight-color: transparent; padding: env(safe-area-inset-to
 @media (max-width: 480px) {
   main { padding: 8px; }
   .card { margin-top: 4vh; padding: 16px; }
-  .panels { gap: 14px; }
-  ul { gap: 10px; }
+  .panels { gap: 18px; }
+  ul { gap: 14px; }
   li button { font-size: 19px; height: 68px; padding: 0 10px; overflow-wrap: anywhere; }
   body.with-pron li button { height: 84px; }
   li button .picto { margin-right: 8px; }
@@ -191,14 +191,15 @@ svg.flag { width: 1.5em; height: 1em; flex: none; border-radius: 3px; box-shadow
   :root { --tile-line: #37464f; --sel-bg: #1c3a4d; --sel-line: #3f85a7; --sel-text: #49c0f8;
     --ok-bg: #1f3a14; --ok-line: #4a8a24; --ok-text: #79d634; --bad-bg: #44191b; --bad-line: #a23a3d; --bad-text: #ff6b6b; }
 }
-li button, .quiz-options button { border: 2px solid var(--tile-line); border-bottom-width: 4px; border-radius: 16px; font-weight: 700;
+li button, .quiz-options button { border: 3px solid var(--tile-line); border-bottom-width: 6px; border-radius: 16px; font-weight: 700;
   transition: background .12s, border-color .12s, color .12s; }
-li button:not(:disabled):active, .quiz-options button:not(:disabled):active { border-bottom-width: 2px; padding-top: 2px; }
-li button.sel { background: var(--sel-bg); border-color: var(--sel-line); color: var(--sel-text); box-shadow: none; }
+li button:not(:disabled):active, .quiz-options button:not(:disabled):active { border-bottom-width: 3px; padding-top: 3px; }
+/* the chosen word: a thick blue frame, so it is clear at a glance which word is selected */
+li button.sel { background: var(--sel-bg); border-color: var(--sel-text); border-width: 4px; border-bottom-width: 6px; color: var(--sel-text); box-shadow: none; }
 li button.done, .quiz-options button.done { background: var(--ok-bg); border-color: var(--ok-line); color: var(--ok-text); opacity: 1; }
 li button.bad, .quiz-options button.bad { background: var(--bad-bg); border-color: var(--bad-line); color: var(--bad-text); opacity: .8; }
 li button.wrong { border-color: var(--bad-line); color: var(--bad-text); }
-li button.forfeit { border: 2px solid var(--bad-text); border-bottom-width: 4px; }
+li button.forfeit { border: 3px solid var(--bad-text); border-bottom-width: 6px; }
 .wt .art { font-weight: 500; opacity: .7; }
 .quiz-word { font-weight: 700; border: 2px solid var(--tile-line); border-bottom-width: 4px; border-radius: 16px; }
 button.stack .wt .art { display: block; font-size: .72em; line-height: 1.1; }
