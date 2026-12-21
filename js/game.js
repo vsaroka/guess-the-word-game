@@ -414,8 +414,14 @@
   // a pair can be picked in either order: the left word first, or its translation first
   function pick(side, idx, el) {
     if (el.classList.contains('bad')) return; // already tried against the selected word
+    // a word on the left is read aloud each time it is chosen (not when it is tapped again to unselect it)
+    if (side === 'L' && g && !g.over && !g.matched[idx] && g.sel !== idx) sayLeft(idx);
     pickRaw(side, idx, el);
     if (g) refreshBad();
+  }
+  function sayLeft(idx) {
+    var lang = save.native;
+    if (S.canSpeak(lang)) S.speak(shown(idx, lang).replace(/\u00a0/g, ' ').replace(/\u2019/g, "'"), lang);
   }
   /** Words already tried (wrongly) against the currently selected word are marked red and cannot be picked. */
   function refreshBad() {
