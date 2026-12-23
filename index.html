@@ -22,6 +22,7 @@
     <button class="drawer-item" data-mode="path"><span class="di-icon" aria-hidden="true">🗺️</span><span><strong>Learning path</strong><small>Words by topic: health, work, holiday …</small></span></button>
     <button class="drawer-item" data-mode="words"><span class="di-icon" aria-hidden="true">🔤</span><span><strong>Word training</strong><small>Match words with their translations</small></span></button>
     <button class="drawer-item" data-mode="verbs"><span class="di-icon" aria-hidden="true">🔁</span><span><strong>Verb training</strong><small>Conjugate regular and irregular verbs</small></span></button>
+    <button class="drawer-item" data-mode="tenses"><span class="di-icon" aria-hidden="true">⏳</span><span><strong>Tense training</strong><small>Past and future in short sentences</small></span></button>
     <button class="drawer-item" data-mode="grammar"><span class="di-icon" aria-hidden="true">📘</span><span><strong>Grammar training</strong><small>German and English A1, French Découvertes 1–3</small></span></button>
     <button class="drawer-item" data-mode="articles"><span class="di-icon" aria-hidden="true">🏷️</span><span><strong>Article trainer</strong><small>der, die, das · le, la</small></span></button>
     <hr class="drawer-sep">
@@ -93,6 +94,41 @@
       <div class="row">
         <button id="btn-verbs-start" class="primary">Start</button>
         <button id="btn-verbs-weak">Practice mistakes (0)</button>
+      </div>
+    </section>
+
+    <section id="screen-tenses" class="card hidden">
+      <h1>Tense training</h1>
+      <p class="sub">Two sentences show how the verb changes. Choose the right form for the next one.</p>
+      <div class="row langs">
+        <div class="lang-field"><span>I speak</span><button id="tpick-native" class="lang-btn"></button></div>
+        <div class="lang-field"><span>Tenses in</span><button id="tpick-lang" class="lang-btn"></button></div>
+      </div>
+      <p class="field-label">Tenses</p>
+      <div id="t-tenses" class="chips"></div>
+      <p id="t-info" class="sub"></p>
+      <div class="row">
+        <button id="btn-tenses-start" class="primary">Start</button>
+        <button id="btn-tenses-weak">Practice mistakes (0)</button>
+      </div>
+    </section>
+
+    <section id="screen-tense-game" class="hidden">
+      <header class="tq-head">
+        <button id="btn-tquit" class="icon" aria-label="Back to menu">✕</button>
+        <div class="tq-bar"><div id="tbar-fill"></div></div>
+      </header>
+      <p class="tq-tag"><span class="tq-dot" aria-hidden="true">⏳</span><span id="tq-tense"></span></p>
+      <h2 id="tq-title" class="tq-title"></h2>
+      <div class="tq-box">
+        <p id="tq-model1"></p>
+        <p id="tq-model2"></p>
+        <div><p id="tq-ask"></p><p id="tq-tr" class="tq-tr"></p></div>
+      </div>
+      <div id="tq-options" class="quiz-options"></div>
+      <div id="tq-foot" class="tq-foot">
+        <div id="tq-result" class="hidden" role="status"><strong id="tq-verdict"></strong><p id="tq-note"></p></div>
+        <button id="tq-check"></button>
       </div>
     </section>
 
@@ -258,6 +294,8 @@
   <script src="js/articles.js"></script>
   <script src="js/game.js"></script>
   <script src="js/verbgame.js"></script>
+  <script src="js/tenses.js"></script>
+  <script src="js/tensegame.js"></script>
   <script src="js/grammar.js"></script>
   <script src="js/grammargame.js"></script>
   <script src="js/articlegame.js"></script>

@@ -252,3 +252,44 @@ button.stack .wt .art { display: block; font-size: .72em; line-height: 1.1; }
 @keyframes bob { 50% { transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .pn-tip { animation: none; } }
 .ov-list { max-height: 45vh; overflow: auto; }
+
+/* ---------- tense training: model sentences, a sentence with a gap, choose and check ---------- */
+:root { --verb: #8a3fd1; --tag-bg: #ce82ff; }
+@media (prefers-color-scheme: dark) { :root { --verb: #ce82ff; } }
+.drawer { overflow-y: auto; }
+#screen-tense-game { display: flex; flex-direction: column; min-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); padding: 0 8px; }
+.tq-head { display: flex; align-items: center; gap: 10px; }
+.tq-head .icon { border: none; color: var(--muted); padding: 0 8px 0 0; }
+.tq-bar { flex: 1; height: 16px; border-radius: 8px; background: var(--tile-line); overflow: hidden; }
+#tbar-fill { height: 100%; width: 0; border-radius: 8px; background: #ffc800; transition: width .3s; }
+.tq-tag { display: flex; align-items: center; gap: 10px; margin: 18px 0 8px; color: var(--verb); font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+.tq-dot { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--tag-bg); font-size: 15px; }
+.tq-title { margin: 0 0 16px; font-size: 25px; }
+.tq-box { border: 2px solid var(--tile-line); border-radius: 18px; margin-bottom: 22px; font-size: 20px; line-height: 1.45; }
+.tq-box p { margin: 0; }
+.tq-box > * { padding: 16px; }
+.tq-box > * + * { border-top: 2px solid var(--tile-line); }
+.tq-verb { color: var(--verb); font-weight: 700; }
+.tq-blank { display: inline-block; min-width: 76px; border-bottom: 2px solid var(--muted); text-align: center; line-height: 1.25; }
+.tq-blank:empty::before { content: '\00a0'; }
+.tq-blank.done { color: var(--ok-text); border-color: var(--ok-line); font-weight: 700; min-width: 0; }
+.tq-box .tq-tr { margin-top: 6px; color: var(--muted); font-size: 15px; line-height: 1.35; }
+.tq-tr:empty { display: none; }
+#tq-options button { justify-content: center; min-height: 60px; font-size: 20px; font-weight: 500; }
+#tq-options button.sel { background: var(--sel-bg); border-color: var(--sel-text); color: var(--sel-text); }
+.tq-foot { position: sticky; bottom: 0; margin: auto -8px 0; padding: 16px 8px 10px; background: var(--bg); }
+.tq-foot.ok, .tq-foot.bad { margin-top: auto; padding: 14px 16px 12px; border-radius: 18px; }
+.tq-foot.ok { background: var(--ok-bg); color: var(--ok-text); }
+.tq-foot.bad { background: var(--bad-bg); color: var(--bad-text); }
+#tq-verdict { font-size: 20px; }
+#tq-note { margin: 4px 0 12px; font-size: 16px; line-height: 1.4; color: var(--text); }
+#tq-check { width: 100%; min-height: 54px; border: none; border-radius: 16px; background: #58cc02; color: #10210a; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+#tq-check:disabled { background: var(--tile-line); color: var(--muted); cursor: default; }
+.tq-foot.bad #tq-check { background: #ff4b4b; color: #2b0606; }
+/* short phones: tighter, so the choices and the check button fit on one screen */
+@media (max-height: 740px) {
+  .tq-tag { margin: 6px 0 4px; } .tq-title { font-size: 21px; margin-bottom: 10px; }
+  .tq-box { font-size: 18px; line-height: 1.35; margin-bottom: 14px; } .tq-box > * { padding: 10px 14px; }
+  #tq-options { gap: 8px; } #tq-options button { min-height: 50px; font-size: 18px; }
+  .tq-foot { padding-top: 10px; }
+}
